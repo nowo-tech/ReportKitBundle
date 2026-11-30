@@ -10,7 +10,7 @@
 
 ## Status
 
-S3 (subscriptions, target 0.3.0, **immediate REQ-SEC-004 audit**): three bundle tables, scheduled runs built as the
+S3 (subscriptions, shipped in 0.3.0 after the immediate REQ-SEC-004 audit ZAD): three bundle tables, scheduled runs built as the
 owner, mail to the owner only, the schedule dialog and the subscription pages. The rendering safety below ships since
 S1, the page access since S2, the scheduled path since S3.
 
@@ -166,18 +166,18 @@ that contains them; the other slices are audited in the batch before 1.0.0, toge
 
 Run before every tag (`docs/RELEASE.md`); each slice updates the status column.
 
-| Item | Status (S1, unreleased) |
+| Item | Status (0.3.x) |
 | --- | --- |
 | `docs/SECURITY.md` and `.github/SECURITY.md` present | ✅ |
 | `.env` files ignored; no secrets in the repository | ✅ (demo uses placeholder values) |
-| Safe recipe / config defaults | ✅ (`enabled: false`; no route in S1; PDF / XLSX refused without their engine; JSON off) |
+| Safe recipe / config defaults | ✅ (`enabled: false`; web UI and schedules off by default; PDF / XLSX refused without their engine; JSON off; temp base checked, fail closed, 0.3.1) |
 | Input validation / output escaping | ✅ (value objects validate on construction; raw parameters resolved against the type schema; Twig auto-escape in the PDF template; escaped SVG labels; CSV formula guard; XLSX string cells) |
 | `composer audit` clean | ✅ (CI) |
-| No secrets / personal data in logs | ✅ (no logging in S1) |
+| No secrets / personal data in logs | ✅ (S3 logs subscription ids, slots, counts and exception classes only; never report content or addresses) |
 | Cryptography | — (none) |
-| Permissions / exposure | — (no route in S1; scope resolver and access checker from S2) |
+| Permissions / exposure | ✅ (S2: firewall rule + `web_ui.security.access_roles` or an access checker, scope resolver; S3: owner-only subscriptions, access re-checked at every run; temp files 0700 / 0600, 0.3.1) |
 | Limits / DoS | ✅ (row, cell, render-time and HTML-size limits; rate limits from S2) |
-| REQ-SEC-004 AI audit recorded | S1 (ZE, ZG), S2 (ZY); S3 pending: immediate audit before 0.3.0 |
+| REQ-SEC-004 AI audit recorded | S1 (ZE, ZG), S2 (ZY), S3 (ZAD, before 0.3.0); 0.3.1 temp-directory hardening: in the batch audit before its tag |
 
 ## Reporting
 
