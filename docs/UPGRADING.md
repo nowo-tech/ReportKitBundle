@@ -2,10 +2,26 @@
 
 ## Table of contents
 
+- [Unreleased (to 0.3.1)](#unreleased-to-031)
 - [Unreleased (S3, to 0.3.0)](#unreleased-s3-to-030)
 - [To 0.3.0](#to-030)
 - [To 0.2.0](#to-020)
 - [To 0.1.0](#to-010)
+
+## Unreleased (to 0.3.1)
+
+No configuration change. Exports (PDF, XLSX) and the font-cache warmup now **fail closed** with a
+`RuntimeException` naming the directory when the temp base is unsafe:
+
+- `temp_dir` (or, when it is null, `sys_get_temp_dir()`) is a symbolic link: point `temp_dir` at the real path;
+- it is owned by another user than the PHP process (root is accepted): `chown` it to the PHP user;
+- it is group or world writable without the sticky bit (for example created under a `umask` of 002, mode 0775):
+  `chmod 0700` it (or `1777` for a shared directory), or remove it and let the bundle create it 0700.
+
+A `temp_dir` that does not exist is now created 0700 instead of with the umask's mode. The Dompdf font cache under
+`%kernel.cache_dir%/nowo_report_kit/fonts` is created 0700: when `cache:warmup` and the web server run as different
+users, the renderer falls back to the per-call directory (slower first page, no error), as it already did for an
+unwritable cache.
 
 ## Unreleased (S3, to 0.3.0)
 

@@ -42,7 +42,7 @@ final readonly class DompdfFontCacheWarmer implements CacheWarmerInterface
     public function warmUp(string $cacheDir, ?string $buildDir = null): array
     {
         if (!is_dir($this->fontCache)) {
-            @mkdir($this->fontCache, 0775, true);
+            @mkdir($this->fontCache, 0700, true); // owner only (0.3.1): no other local user plants font files
         }
         $dir = $this->temp->create();
         try {

@@ -120,6 +120,20 @@ S1, the page access since S2, the scheduled path since S3.
   **effective** scope, never the requested one. Same answer for unknown, unreadable and look-alike (`Project-A` vs
   `project-a`) contexts.
 - **Report links** (`Report::$link`) are local paths or `https://` URLs only.
+- **Temporary files (0.3.1, SiteBackup EN-I3 rules).** Every render that needs disk (Dompdf's chroot and temp dir,
+  OpenSpout's temp folder and the `.xlsx` it writes, the font-cache probe at warmup) works in one
+  `Infrastructure\Filesystem\PrivateTempDirectory` leaf under `temp_dir` (or the system temp dir): created with a
+  non-recursive `mkdir` that fails when the name exists (`nowo-report-kit-` + 128 random bits, 5 attempts, then an
+  error), mode 0700 set explicitly (no process-wide `umask()`); the workbook file is created with `fopen` mode `x`
+  and 0600, so a planted file or symbolic link is never opened. Before each leaf the base is checked and refused, fail
+  closed with a `RuntimeException` naming the path, when it is a symbolic link (dangling too), missing or not
+  writable, owned by another user than the PHP process (root is accepted, as for `/tmp`; POSIX only), or group /
+  world writable without the sticky bit. A configured `temp_dir` that does not exist yet is created 0700 (only the
+  levels it creates). The leaf is removed in `finally` on every path, exceptions included; symbolic links inside are
+  removed, never followed. The service keeps no state between calls (FrankenPHP worker mode; a 200-request loop test
+  and the 500-export kernel loop leave the base empty). The Dompdf font cache under `%kernel.cache_dir%` is created
+  0700. `RenderedFile`'s `php://temp` stream spills above 2 MiB to a PHP-managed temp file (`mkstemp`, 0600, removed
+  when the stream closes).
 
 ## Threat model
 
@@ -140,6 +154,7 @@ From contract §6. Each threat names the control that answers it and the slice t
 | Double or replayed mail | Unique run row per slot, `sending` mark before the hand-over, atomic claim, idempotent handlers | S3 |
 | A mail sent before the data is committed | Runner refuses to run inside a transaction; events after commit | S3 |
 | Worker-mode bleed | No report, owner or scope memo across requests; temp files per call; N-request test | S1–S3 |
+| Shared temp dir (symlink / pre-creation, other local users) | Exclusive 0700 leaf with random name, 0600 files via `fopen` `x`, base refused when symlinked, foreign-owned or writable by others without sticky bit; removal in `finally` | 0.3.1 |
 
 ## Audits
 

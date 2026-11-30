@@ -170,5 +170,8 @@ at runtime (`enabled()`, `formatsEnabled()`, `schedulesEnabled()`); it is read o
   ending in `.twig`, no `..` and no `//`. The templates of the features that are on must exist: a missing
   `formats.pdf.template` stops `cache:warmup` with the configuration path in the message.
 - `owner.class`: null or an existing class (audit ZE-I4).
-- `temp_dir`: null or a non-empty path; the directory must be writable at runtime (a clear error otherwise).
+- `temp_dir`: null or a non-empty path; the directory must be writable at runtime (a clear error otherwise). From
+  0.3.1 a missing directory is created 0700, and every render fails closed (`RuntimeException` naming the path) when
+  the base (or, with null, the system temp dir) is a symbolic link, is owned by another user than PHP (root is
+  accepted) or is group / world writable without the sticky bit. See [SECURITY.md](SECURITY.md#rendering-safety-s1).
 - `mail.from`: null or an e-mail address. `conflict_response.status`: `409` or `503`.
