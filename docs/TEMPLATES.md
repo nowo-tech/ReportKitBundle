@@ -73,8 +73,10 @@ override the bundle template in `templates/bundles/NowoReportKitBundle/pdf/repor
 ```
 
 **Namespace (0.4.0+, REQ-TWIG-002).** The bundle templates live in `@NowoReportKitBundle/…` (and
-`@!NowoReportKitBundle/…` for the original). The former `@NowoReportKit/…` (and `@!NowoReportKit/…`) still resolves to
-the same files and the same override directory, but is **deprecated** and is removed in the next major; see
+`@!NowoReportKitBundle/…` for the original). It gets every path Symfony gives the former `@NowoReportKit/…`, in the
+same order: `twig.paths` entries for `NowoReportKit`, `<twig.default_path>/bundles/NowoReportKitBundle/`, the bundle
+views. `@NowoReportKit/…` (and `@!NowoReportKit/…`) keeps working but is **deprecated** and is removed in the next
+major; see
 [UPGRADING.md](UPGRADING.md#unreleased-to-040).
 
 Keep autoescaping on and embed images as data URIs only: the closed Dompdf setup refuses every other source. Do not

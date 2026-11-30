@@ -173,5 +173,7 @@ at runtime (`enabled()`, `formatsEnabled()`, `schedulesEnabled()`); it is read o
 - `temp_dir`: null or a non-empty path; the directory must be writable at runtime (a clear error otherwise). From
   0.4.0 a missing directory is created 0700, and every render fails closed (`RuntimeException` naming the path) when
   the base (or, with null, the system temp dir) is a symbolic link, is owned by another user than PHP (root is
-  accepted) or is group / world writable without the sticky bit. See [SECURITY.md](SECURITY.md#rendering-safety-s1).
+  accepted; enforced without ext-posix too, by comparing with the owner of the leaf just created) or is group / world
+  writable without the sticky bit. Every ancestor of `temp_dir` must be trusted (writable only by root or the PHP
+  user): only the base itself is checked. See [SECURITY.md](SECURITY.md#rendering-safety-s1).
 - `mail.from`: null or an e-mail address. `conflict_response.status`: `409` or `503`.

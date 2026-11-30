@@ -9,15 +9,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- **Twig namespace `@NowoReportKitBundle`** (REQ-TWIG-002): the bundle templates, host overrides in
-  `templates/bundles/NowoReportKitBundle/` and `@!NowoReportKitBundle/…` for the original
-  (`DependencyInjection\Compiler\TwigNamespacePass::TWIG_NAMESPACE`). Every bundle default (`formats.pdf.template`,
+- **Twig namespace `@NowoReportKitBundle`** (REQ-TWIG-002, `DependencyInjection\Compiler\TwigNamespacePass`): every path Symfony gives `@NowoReportKit` is given to `@NowoReportKitBundle` in the same order: host `twig.paths`
+  entries for `NowoReportKit`, the override directory `<twig.default_path>/bundles/NowoReportKitBundle/` (by default
+  `templates/bundles/NowoReportKitBundle/`), the bundle views, and the `!` variants (audit ZFQ-L1), so every host override applies through
+  both names. Every bundle default (`formats.pdf.template`,
   `mail.template`, `web_ui.templates.*` and the schedule pages), view and doc now uses it.
 
 ### Deprecated
 
-- The Twig namespace **`@NowoReportKit`** (and `@!NowoReportKit`): it still resolves to the same templates and the same
-  override directory, and is removed in the next major. Use `@NowoReportKitBundle`.
+- The Twig namespace **`@NowoReportKit`** (and `@!NowoReportKit`): it keeps every path it had (host `twig.paths`
+  entries, the `<twig.default_path>/bundles/NowoReportKitBundle/` override, the bundle views), the new namespace gets
+  the same ones, and it is removed in the next major. Use `@NowoReportKitBundle`.
 
 ### Security
 
@@ -26,13 +28,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   exists, 128-bit random suffix, 5 attempts, then a clear error; before, `mkdir(..., true)` silently accepted an
   existing directory, so a name planted on a shared temp dir could be reused) and sets 0700 explicitly. The base
   (`temp_dir`, or the system temp dir) is checked first and refused, fail closed, when it is a symbolic link, owned by
-  another user (root accepted, as `/tmp`), or group / world writable without the sticky bit; a missing configured
+  another user (root accepted, as `/tmp`; checked right after the leaf `mkdir` too, so it holds without ext-posix,
+  audit ZFQ-L2), or group / world writable without the sticky bit; a missing configured
   base is created 0700. The XLSX workbook file is created with `fopen` mode `x` and 0600 (new
   `PrivateTempDirectory::createFile()`); `discard()` never descends into a symbolic link given as the directory.
 
 ### Fixed
 
-- The Dompdf font cache directory created at `cache:warmup` is 0700 (was 0775).
+- The Dompdf font cache directory is 0700 (was 0775): created so at `cache:warmup`, and an existing 0.3.x directory is
+  tightened at the next warmup (audit ZFQ-I5).
 
 ### Changed
 

@@ -127,12 +127,12 @@ S1, the page access since S2, the scheduled path since S3.
   error), mode 0700 set explicitly (no process-wide `umask()`); the workbook file is created with `fopen` mode `x`
   and 0600, so a planted file or symbolic link is never opened. Before each leaf the base is checked and refused, fail
   closed with a `RuntimeException` naming the path, when it is a symbolic link (dangling too), missing or not
-  writable, owned by another user than the PHP process (root is accepted, as for `/tmp`; POSIX only), or group /
+  writable, owned by another user than the PHP process (root is accepted, as for `/tmp`; checked with ext-posix before the leaf and, with or without it, right after the leaf `mkdir` against the leaf's owner, audit ZFQ-L2), or group /
   world writable without the sticky bit. A configured `temp_dir` that does not exist yet is created 0700 (only the
   levels it creates). The leaf is removed in `finally` on every path, exceptions included; symbolic links inside are
   removed, never followed. The service keeps no state between calls (FrankenPHP worker mode; a 200-request loop test
   and the 500-export kernel loop leave the base empty). The Dompdf font cache under `%kernel.cache_dir%` is created
-  0700. `RenderedFile`'s `php://temp` stream spills above 2 MiB to a PHP-managed temp file (`mkstemp`, 0600, removed
+  0700, and an existing directory is set to 0700 at warmup. `RenderedFile`'s `php://temp` stream spills above 2 MiB to a PHP-managed temp file (`mkstemp`, 0600, removed
   when the stream closes).
 
 ## Threat model

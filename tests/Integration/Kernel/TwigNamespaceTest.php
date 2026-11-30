@@ -69,9 +69,42 @@ final class TwigNamespaceTest extends KernelTestCase
         self::assertStringContainsString('@!NowoReportKit/web/form.html.twig', $twig->getLoader()->getSourceContext('@NowoReportKitBundle/web/form.html.twig')->getCode());
     }
 
-    private function twig(?string $projectDir): Environment
+    /**
+     * Audit ZFQ-L1: an override under a custom `twig.default_path` applies through the new namespace too.
+     */
+    public function testAnOverrideUnderACustomDefaultPathAppliesThroughBothNamespaces(): void
     {
-        $kernel = $this->bootKernel(['enabled' => true], projectDir: $projectDir);
+        $project = TestKernel::baseDir() . '/host-default-path';
+        (new Filesystem())->dumpFile($project . '/views/bundles/NowoReportKitBundle/' . self::TEMPLATE, 'from default_path');
+        $twig = $this->twig($project, ['default_path' => $project . '/views']);
+
+        self::assertSame('from default_path', $twig->render('@NowoReportKitBundle/' . self::TEMPLATE));
+        self::assertSame('from default_path', $twig->render('@NowoReportKit/' . self::TEMPLATE));
+        $original = realpath(dirname(__DIR__, 3) . '/src/Resources/views/' . self::TEMPLATE);
+        self::assertSame($original, realpath($twig->getLoader()->getSourceContext('@!NowoReportKitBundle/' . self::TEMPLATE)->getPath()));
+    }
+
+    /**
+     * Audit ZFQ-L1: a host `twig.paths` entry for the old namespace applies through the new one, first as before.
+     */
+    public function testAHostTwigPathsEntryForTheOldNamespaceAppliesThroughBothNamespaces(): void
+    {
+        $project = TestKernel::baseDir() . '/host-paths';
+        $fs      = new Filesystem();
+        $fs->dumpFile($project . '/custom/' . self::TEMPLATE, 'from twig.paths');
+        $fs->dumpFile($project . '/templates/bundles/NowoReportKitBundle/' . self::TEMPLATE, 'from templates/bundles');
+        $twig = $this->twig($project, ['paths' => [$project . '/custom' => 'NowoReportKit']]);
+
+        self::assertSame('from twig.paths', $twig->render('@NowoReportKit/' . self::TEMPLATE));
+        self::assertSame('from twig.paths', $twig->render('@NowoReportKitBundle/' . self::TEMPLATE));
+    }
+
+    /**
+     * @param array<string, mixed> $twigConfig
+     */
+    private function twig(?string $projectDir, array $twigConfig = []): Environment
+    {
+        $kernel = $this->bootKernel(['enabled' => true], projectDir: $projectDir, twigConfig: $twigConfig);
         $tests  = $kernel->getContainer()->get('test.service_container');
         self::assertInstanceOf(ContainerInterface::class, $tests);
         $twig = $tests->get('twig');

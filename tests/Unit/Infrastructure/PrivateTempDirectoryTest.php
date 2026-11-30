@@ -24,6 +24,7 @@ use function chmod;
 use function chown;
 use function dirname;
 use function file_put_contents;
+use function fileowner;
 use function fileperms;
 use function function_exists;
 use function is_link;
@@ -200,6 +201,31 @@ final class PrivateTempDirectoryTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage(sprintf('The report temp directory base "%s" must be owned by the user running PHP (or root).', $foreign));
         (new PrivateTempDirectory($foreign))->create();
+    }
+
+    /**
+     * Audit ZFQ-L2: the owner rule does not depend on ext-posix. The seam stands for a base owned by another local user
+     * (a sticky 1777 directory passes the mode check); the leaf is removed and the call refused.
+     */
+    public function testWithoutPosixAForeignBaseIsRefusedAfterTheLeafAndTheLeafRemoved(): void
+    {
+        $base  = $this->base;
+        $owner = static fn (string $path): int|false => $path === $base ? 4242 : fileowner($path);
+
+        try {
+            (new PrivateTempDirectory($base, null, $owner))->create();
+            self::fail('a foreign base was used');
+        } catch (RuntimeException $e) {
+            self::assertSame(sprintf('The report temp directory base "%s" must be owned by the user running PHP (or root).', $base), $e->getMessage());
+        }
+        self::assertSame(['.', '..'], scandir($base), 'the leaf is removed');
+    }
+
+    public function testARootOwnedBaseIsAcceptedByThePostMkdirCheck(): void
+    {
+        $base = $this->base;
+        $dir  = (new PrivateTempDirectory($base, null, static fn (string $path): int|false => $path === $base ? 0 : fileowner($path)))->create();
+        self::assertSame(0700, fileperms($dir) & 07777);
     }
 
     public function testTheDirectoryIsRemovedWhenTheRenderThrows(): void

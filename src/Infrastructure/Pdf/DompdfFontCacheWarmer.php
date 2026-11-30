@@ -9,6 +9,7 @@ use Dompdf\Image\Cache;
 use Nowo\ReportKitBundle\Infrastructure\Filesystem\PrivateTempDirectory;
 use Symfony\Component\HttpKernel\CacheWarmer\CacheWarmerInterface;
 
+use function chmod;
 use function is_dir;
 use function mkdir;
 
@@ -44,6 +45,8 @@ final readonly class DompdfFontCacheWarmer implements CacheWarmerInterface
         if (!is_dir($this->fontCache)) {
             @mkdir($this->fontCache, 0700, true); // owner only (0.4.0): no other local user plants font files
         }
+        // A 0775 directory left by 0.3.x is tightened too (audit ZFQ-I5): installed-fonts.json holds paths Dompdf trusts.
+        @chmod($this->fontCache, 0700);
         $dir = $this->temp->create();
         try {
             $state  = DompdfPhpState::snapshot();

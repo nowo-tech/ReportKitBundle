@@ -45,6 +45,9 @@ use const DIRECTORY_SEPARATOR;
  * when the name exists, 128-bit random suffix, a few attempts), so a pre-planted directory or symbolic link is never
  * reused; the base (`temp_dir`, or the system temp dir) is checked first and refused, fail closed, when it is a
  * symbolic link, owned by another user (root is accepted: `/tmp`), or group / world writable without the sticky bit.
+ * The owner rule holds without ext-posix too (audit ZFQ-L2): right after the leaf `mkdir`, the leaf's owner is the
+ * effective uid, and the leaf is removed and the call refused when the base is owned by neither that uid nor root.
+ * The ancestors of the base are not checked: they must be trusted (only root or the PHP user can rename them).
  * A configured base that does not exist yet is created 0700. Files inside come from {@see self::createFile()}
  * (`fopen` mode `x`, 0600). No static state: safe in FrankenPHP worker mode.
  *
@@ -61,8 +64,9 @@ final readonly class PrivateTempDirectory
     /**
      * @param string|null $baseDir parent directory (`temp_dir`); null = the system temp dir, read per call
      * @param (Closure(): string)|null $suffix leaf name suffix source (tests); null = 32 random hex characters
+     * @param (Closure(string): (false|int))|null $fileOwner owner lookup of the post-`mkdir` check (tests); null = fileowner()
      */
-    public function __construct(private ?string $baseDir = null, private ?Closure $suffix = null)
+    public function __construct(private ?string $baseDir = null, private ?Closure $suffix = null, private ?Closure $fileOwner = null)
     {
     }
 
@@ -78,6 +82,7 @@ final readonly class PrivateTempDirectory
         for ($i = 0; $i < self::ATTEMPTS; ++$i) {
             $dir = $base . '/' . self::PREFIX . ($this->suffix instanceof Closure ? ($this->suffix)() : bin2hex(random_bytes(16)));
             if (@mkdir($dir, 0700)) {
+                $this->refuseAForeignBase($base, $dir);
                 chmod($dir, 0700); // a umask that strips owner bits; process-wide umask() is never touched (threads)
 
                 return $dir;
@@ -148,6 +153,22 @@ final readonly class PrivateTempDirectory
         }
 
         return $this->checkBase($base);
+    }
+
+    /**
+     * The leaf was just created by this process, so its owner is the effective uid, with or without ext-posix: a base
+     * owned by anyone else but root is refused and the leaf removed (audit ZFQ-L2; the sticky bit does not protect a
+     * directory against its owner).
+     */
+    private function refuseAForeignBase(string $base, string $leaf): void
+    {
+        $owner     = $this->fileOwner ?? static fn (string $path): int|false => @fileowner($path);
+        $baseOwner = $owner($base);
+        if ($baseOwner !== 0 && $baseOwner !== $owner($leaf)) {
+            @rmdir($leaf);
+
+            throw new RuntimeException(sprintf('The report temp directory base "%s" must be owned by the user running PHP (or root).', $base));
+        }
     }
 
     /**
