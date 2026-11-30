@@ -32,11 +32,12 @@ abstract class KernelTestCase extends TestCase
     /**
      * @param array<string, mixed> $config `nowo_report_kit` configuration
      * @param (Closure(ContainerConfigurator): void)|null $services
+     * @param array<string, mixed> $twigConfig extra `twig` configuration
      */
-    protected function bootKernel(array $config = [], ?string $databaseUrl = null, ?Closure $services = null, bool $twig = true, bool $translator = true): TestKernel
+    protected function bootKernel(array $config = [], ?string $databaseUrl = null, ?Closure $services = null, bool $twig = true, bool $translator = true, ?string $projectDir = null, array $twigConfig = []): TestKernel
     {
         $id              = (string) preg_replace('/\W+/', '_', static::class . '_' . $this->name() . '_' . count($this->kernels));
-        $kernel          = new TestKernel($id, $config, $databaseUrl, $services, $twig, $translator);
+        $kernel          = new TestKernel($id, $config, $databaseUrl, $services, $twig, $translator, $projectDir, $twigConfig);
         $this->kernels[] = $kernel;
         $kernel->boot();
 

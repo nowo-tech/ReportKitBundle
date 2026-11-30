@@ -2,10 +2,56 @@
 
 ## Table of contents
 
+- [Unreleased (to 0.4.0)](#unreleased-to-040)
 - [Unreleased (S3, to 0.3.0)](#unreleased-s3-to-030)
 - [To 0.3.0](#to-030)
 - [To 0.2.0](#to-020)
 - [To 0.1.0](#to-010)
+
+## Unreleased (to 0.4.0)
+
+```bash
+composer update nowo-tech/report-kit-bundle
+```
+
+No new configuration option.
+
+### Twig namespace `@NowoReportKitBundle` (REQ-TWIG-002)
+
+The bundle templates are now `@NowoReportKitBundle/…`. The new namespace gets every path Symfony gives the old
+`@NowoReportKit`, in the same order: your `twig.paths` entries for `NowoReportKit`, the override directory
+`<twig.default_path>/bundles/NowoReportKitBundle/` (by default `templates/bundles/NowoReportKitBundle/`; it does not
+move), then the bundle views. Your overrides therefore apply through both names. `@NowoReportKit/…` keeps working but is
+deprecated and goes in the next major; a new `twig.paths` entry may name either namespace for now, `NowoReportKitBundle`
+from the next major. Update your configuration (`formats.pdf.template`, `mail.template`, `web_ui.templates.*`), your templates
+(`include`, `extends`, `embed`, `form_theme`) and your PHP render calls:
+
+```bash
+# find
+grep -rnE "@!?NowoReportKit/" config templates src
+# replace (GNU sed; on macOS use sed -i '')
+grep -rlE "@!?NowoReportKit/" config templates src | xargs sed -i -E 's#@(!?)NowoReportKit/#@\1NowoReportKitBundle/#g'
+```
+
+### Temporary directories fail closed
+
+Exports (PDF, XLSX) and the font-cache warmup now **fail closed** with a
+`RuntimeException` naming the directory when the temp base is unsafe:
+
+- `temp_dir` (or, when it is null, `sys_get_temp_dir()`) is a symbolic link: point `temp_dir` at the real path;
+- it is owned by another user than the PHP process (root is accepted): `chown` it to the PHP user. The rule holds
+  without ext-posix too: the bundle compares the base's owner with the owner of the leaf it just created, then removes
+  the leaf and refuses;
+- it is group or world writable without the sticky bit (for example created under a `umask` of 002, mode 0775):
+  `chmod 0700` it (or `1777` for a shared directory), or remove it and let the bundle create it 0700.
+
+Every ancestor of `temp_dir` must be trusted (writable only by root or the PHP user): the bundle checks the base, not
+its parents.
+
+A `temp_dir` that does not exist is now created 0700 instead of with the umask's mode. The Dompdf font cache under
+`%kernel.cache_dir%/nowo_report_kit/fonts` is created 0700 (an existing one is set to 0700 at warmup): when `cache:warmup` and the web server run as different
+users, the renderer falls back to the per-call directory (slower first page, no error), as it already did for an
+unwritable cache.
 
 ## Unreleased (S3, to 0.3.0)
 

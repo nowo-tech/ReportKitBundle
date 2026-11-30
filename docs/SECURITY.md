@@ -10,7 +10,7 @@
 
 ## Status
 
-S3 (subscriptions, target 0.3.0, **immediate REQ-SEC-004 audit**): three bundle tables, scheduled runs built as the
+S3 (subscriptions, shipped in 0.3.0 after the immediate REQ-SEC-004 audit ZAD): three bundle tables, scheduled runs built as the
 owner, mail to the owner only, the schedule dialog and the subscription pages. The rendering safety below ships since
 S1, the page access since S2, the scheduled path since S3.
 
@@ -120,6 +120,20 @@ S1, the page access since S2, the scheduled path since S3.
   **effective** scope, never the requested one. Same answer for unknown, unreadable and look-alike (`Project-A` vs
   `project-a`) contexts.
 - **Report links** (`Report::$link`) are local paths or `https://` URLs only.
+- **Temporary files (0.4.0, SiteBackup EN-I3 rules).** Every render that needs disk (Dompdf's chroot and temp dir,
+  OpenSpout's temp folder and the `.xlsx` it writes, the font-cache probe at warmup) works in one
+  `Infrastructure\Filesystem\PrivateTempDirectory` leaf under `temp_dir` (or the system temp dir): created with a
+  non-recursive `mkdir` that fails when the name exists (`nowo-report-kit-` + 128 random bits, 5 attempts, then an
+  error), mode 0700 set explicitly (no process-wide `umask()`); the workbook file is created with `fopen` mode `x`
+  and 0600, so a planted file or symbolic link is never opened. Before each leaf the base is checked and refused, fail
+  closed with a `RuntimeException` naming the path, when it is a symbolic link (dangling too), missing or not
+  writable, owned by another user than the PHP process (root is accepted, as for `/tmp`; checked with ext-posix before the leaf and, with or without it, right after the leaf `mkdir` against the leaf's owner, audit ZFQ-L2), or group /
+  world writable without the sticky bit. A configured `temp_dir` that does not exist yet is created 0700 (only the
+  levels it creates). The leaf is removed in `finally` on every path, exceptions included; symbolic links inside are
+  removed, never followed. The service keeps no state between calls (FrankenPHP worker mode; a 200-request loop test
+  and the 500-export kernel loop leave the base empty). The Dompdf font cache under `%kernel.cache_dir%` is created
+  0700, and an existing directory is set to 0700 at warmup. `RenderedFile`'s `php://temp` stream spills above 2 MiB to a PHP-managed temp file (`mkstemp`, 0600, removed
+  when the stream closes).
 
 ## Threat model
 
@@ -140,6 +154,7 @@ From contract §6. Each threat names the control that answers it and the slice t
 | Double or replayed mail | Unique run row per slot, `sending` mark before the hand-over, atomic claim, idempotent handlers | S3 |
 | A mail sent before the data is committed | Runner refuses to run inside a transaction; events after commit | S3 |
 | Worker-mode bleed | No report, owner or scope memo across requests; temp files per call; N-request test | S1–S3 |
+| Shared temp dir (symlink / pre-creation, other local users) | Exclusive 0700 leaf with random name, 0600 files via `fopen` `x`, base refused when symlinked, foreign-owned or writable by others without sticky bit; removal in `finally` | 0.4.0 |
 
 ## Audits
 
@@ -151,18 +166,18 @@ that contains them; the other slices are audited in the batch before 1.0.0, toge
 
 Run before every tag (`docs/RELEASE.md`); each slice updates the status column.
 
-| Item | Status (S1, unreleased) |
+| Item | Status (0.3.x) |
 | --- | --- |
 | `docs/SECURITY.md` and `.github/SECURITY.md` present | ✅ |
 | `.env` files ignored; no secrets in the repository | ✅ (demo uses placeholder values) |
-| Safe recipe / config defaults | ✅ (`enabled: false`; no route in S1; PDF / XLSX refused without their engine; JSON off) |
+| Safe recipe / config defaults | ✅ (`enabled: false`; web UI and schedules off by default; PDF / XLSX refused without their engine; JSON off; temp base checked, fail closed, 0.4.0) |
 | Input validation / output escaping | ✅ (value objects validate on construction; raw parameters resolved against the type schema; Twig auto-escape in the PDF template; escaped SVG labels; CSV formula guard; XLSX string cells) |
 | `composer audit` clean | ✅ (CI) |
-| No secrets / personal data in logs | ✅ (no logging in S1) |
+| No secrets / personal data in logs | ✅ (S3 logs subscription ids, slots, counts and exception classes only; never report content or addresses) |
 | Cryptography | — (none) |
-| Permissions / exposure | — (no route in S1; scope resolver and access checker from S2) |
+| Permissions / exposure | ✅ (S2: firewall rule + `web_ui.security.access_roles` or an access checker, scope resolver; S3: owner-only subscriptions, access re-checked at every run; temp files 0700 / 0600, 0.4.0) |
 | Limits / DoS | ✅ (row, cell, render-time and HTML-size limits; rate limits from S2) |
-| REQ-SEC-004 AI audit recorded | S1 (ZE, ZG), S2 (ZY); S3 pending: immediate audit before 0.3.0 |
+| REQ-SEC-004 AI audit recorded | S1 (ZE, ZG), S2 (ZY), S3 (ZAD, before 0.3.0); 0.4.0 temp-directory hardening: in the batch audit before its tag |
 
 ## Reporting
 

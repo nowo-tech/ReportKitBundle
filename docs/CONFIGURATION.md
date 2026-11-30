@@ -27,7 +27,7 @@ nowo_report_kit:
     formats:
         csv:  { enabled: true }
         xlsx: { enabled: auto }                   # auto = OpenSpout installed
-        pdf:  { enabled: auto, paper: A4, template: '@NowoReportKit/pdf/report.html.twig' }   # paper: A4 | A3 | letter | legal
+        pdf:  { enabled: auto, paper: A4, template: '@NowoReportKitBundle/pdf/report.html.twig' }   # paper: A4 | A3 | letter | legal
         json: { enabled: false }                  # API only
     filename_prefix: 'report'                     # Beacon: 'beacon-report'
     temp_dir: null                                # parent of the private per-call render directories; null = system temp dir
@@ -45,7 +45,7 @@ nowo_report_kit:
     schedule: { enabled: false, cron: '5 * * * *', default_timezone: UTC, batch: 200, max_failures: 3, stale_claim_minutes: 30 }
     concurrency: { attempts: 3, lock_timeout_ms: 5000 }         # REQ-RUNTIME-003, docs/CONCURRENCY.md
     conflict_response: { status: 409, retry_after: 1 }          # 409 or 503; Retry-After of CONFLICT_001
-    mail: { enabled: auto, template: '@NowoReportKit/email/scheduled_report.html.twig', max_attachment_bytes: 8388608, mailer: null, from: null }
+    mail: { enabled: auto, template: '@NowoReportKitBundle/email/scheduled_report.html.twig', max_attachment_bytes: 8388608, mailer: null, from: null }
     links: { base_url: null }                     # null = router default_uri
     retention: { run_days: 90, batch_size: 500 }
     messenger: { max_seconds: 50 }
@@ -108,7 +108,7 @@ With `web_ui.enabled: true` the container refuses to build without UiKit, FormKi
 | `mail.enabled` | `auto` | `auto`: Symfony Mailer when `symfony/mailer` is installed; `false` (or not installed): every run is skipped with `mail_not_ready`, schedules kept |
 | `mail.mailer` | `null` | your `ReportMailerInterface` service |
 | `mail.from` | `null` | sender of the default mailer; null = `framework.mailer.headers` / envelope |
-| `mail.template` | `@NowoReportKit/email/scheduled_report.html.twig` | HTML body (a text twin is rendered from `@NowoReportKit/email/scheduled_report.txt.twig`); checked at `cache:warmup` |
+| `mail.template` | `@NowoReportKitBundle/email/scheduled_report.html.twig` | HTML body (a text twin is rendered from `@NowoReportKitBundle/email/scheduled_report.txt.twig`); checked at `cache:warmup` |
 | `mail.max_attachment_bytes` | `8388608` | above it the files are dropped and the mail carries the link only |
 | `links.base_url` | `null` | absolute base of the links in the mail; null = `framework.router.default_uri`; never a request Host |
 | `retention.run_days` / `batch_size` | `90` / `500` | run rows older than this are deleted, per batch |
@@ -170,5 +170,10 @@ at runtime (`enabled()`, `formatsEnabled()`, `schedulesEnabled()`); it is read o
   ending in `.twig`, no `..` and no `//`. The templates of the features that are on must exist: a missing
   `formats.pdf.template` stops `cache:warmup` with the configuration path in the message.
 - `owner.class`: null or an existing class (audit ZE-I4).
-- `temp_dir`: null or a non-empty path; the directory must be writable at runtime (a clear error otherwise).
+- `temp_dir`: null or a non-empty path; the directory must be writable at runtime (a clear error otherwise). From
+  0.4.0 a missing directory is created 0700, and every render fails closed (`RuntimeException` naming the path) when
+  the base (or, with null, the system temp dir) is a symbolic link, is owned by another user than PHP (root is
+  accepted; enforced without ext-posix too, by comparing with the owner of the leaf just created) or is group / world
+  writable without the sticky bit. Every ancestor of `temp_dir` must be trusted (writable only by root or the PHP
+  user): only the base itself is checked. See [SECURITY.md](SECURITY.md#rendering-safety-s1).
 - `mail.from`: null or an e-mail address. `conflict_response.status`: `409` or `503`.

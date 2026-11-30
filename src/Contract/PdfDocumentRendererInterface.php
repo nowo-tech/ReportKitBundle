@@ -17,7 +17,7 @@ interface PdfDocumentRendererInterface
     /**
      * The PDF bytes.
      *
-     * @param string $template Twig template name, e.g. `@NowoReportKit/pdf/report.html.twig`
+     * @param string $template Twig template name, e.g. `@NowoReportKitBundle/pdf/report.html.twig`
      * @param array<string, mixed> $context template variables
      *
      * @throws ReportLimitExceededException when the HTML is larger than `limits.max_pdf_html_bytes`

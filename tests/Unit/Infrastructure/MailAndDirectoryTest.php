@@ -191,11 +191,11 @@ final class MailAndDirectoryTest extends TestCase
         $translator->addResource('yaml', dirname(__DIR__, 3) . '/src/Resources/translations/NowoReportKitBundle.es.yaml', 'es', 'NowoReportKitBundle');
         $translator->setLocale('es');
         $loader = new FilesystemLoader();
-        $loader->addPath(dirname(__DIR__, 3) . '/src/Resources/views', 'NowoReportKit');
+        $loader->addPath(dirname(__DIR__, 3) . '/src/Resources/views', 'NowoReportKitBundle');
         $twig = new Environment($loader, ['strict_variables' => true, 'autoescape' => 'name']);
         $twig->addExtension(new TranslationExtension($translator));
 
-        return [new SymfonyReportMailer($sent, $twig, $translator, new DefaultReportBrandResolver(null, 'project'), '@NowoReportKit/email/scheduled_report.html.twig', $from, $readiness), $sent];
+        return [new SymfonyReportMailer($sent, $twig, $translator, new DefaultReportBrandResolver(null, 'project'), '@NowoReportKitBundle/email/scheduled_report.html.twig', $from, $readiness), $sent];
     }
 
     /**

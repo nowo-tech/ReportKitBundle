@@ -40,6 +40,8 @@ final class TestKernel extends Kernel
      * @param (Closure(ContainerConfigurator): void)|null $services extra host services (DDD fixtures)
      * @param bool $twig register TwigBundle
      * @param bool $translator enable the framework translator
+     * @param string|null $projectDir host project directory (Twig overrides); null = the repository root
+     * @param array<string, mixed> $twigConfig extra `twig` configuration (host overrides)
      */
     public function __construct(
         private readonly string $id,
@@ -48,6 +50,8 @@ final class TestKernel extends Kernel
         private readonly ?Closure $services = null,
         private readonly bool $twig = true,
         private readonly bool $translator = true,
+        private readonly ?string $projectDir = null,
+        private readonly array $twigConfig = [],
     ) {
         parent::__construct('test', false);
     }
@@ -67,7 +71,7 @@ final class TestKernel extends Kernel
 
     public function getProjectDir(): string
     {
-        return dirname(__DIR__, 3);
+        return $this->projectDir ?? dirname(__DIR__, 3);
     }
 
     public function getCacheDir(): string
@@ -123,7 +127,7 @@ final class TestKernel extends Kernel
             'validation' => ['enabled' => false],
         ]);
         if ($this->twig) {
-            $container->extension('twig', ['strict_variables' => true]);
+            $container->extension('twig', ['strict_variables' => true] + $this->twigConfig);
         }
         if ($this->databaseUrl !== null) {
             $container->extension('doctrine', ['dbal' => ['url' => $this->databaseUrl]]);

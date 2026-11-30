@@ -87,8 +87,8 @@ final class KernelBootTest extends KernelTestCase
     public function testAMissingPdfTemplateStopsTheWarmupZeI4(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('names the template "@NowoReportKit/pdf/missing.html.twig"');
-        $container = $this->bootKernel(['enabled' => true, 'formats' => ['pdf' => ['template' => '@NowoReportKit/pdf/missing.html.twig']]])->getContainer();
+        $this->expectExceptionMessage('names the template "@NowoReportKitBundle/pdf/missing.html.twig"');
+        $container = $this->bootKernel(['enabled' => true, 'formats' => ['pdf' => ['template' => '@NowoReportKitBundle/pdf/missing.html.twig']]])->getContainer();
         $this->warmer($container)->warmUp('/tmp/nowo-report-kit-warmup');
     }
 

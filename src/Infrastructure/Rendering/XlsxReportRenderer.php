@@ -70,7 +70,7 @@ final readonly class XlsxReportRenderer implements ReportRendererInterface
     {
         $dir = $this->temp->create();
         try {
-            $path   = $dir . '/report.xlsx';
+            $path   = $this->temp->createFile($dir, 'report.xlsx'); // exclusive, 0600; OpenSpout truncates it
             $writer = new Writer($this->options($dir));
             $writer->openToFile($path);
             try {

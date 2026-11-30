@@ -24,7 +24,7 @@ final class ConfigurationTest extends TestCase
         self::assertSame([
             'csv'  => ['enabled' => true],
             'xlsx' => ['enabled' => 'auto'],
-            'pdf'  => ['enabled' => 'auto', 'paper' => 'A4', 'template' => '@NowoReportKit/pdf/report.html.twig'],
+            'pdf'  => ['enabled' => 'auto', 'paper' => 'A4', 'template' => '@NowoReportKitBundle/pdf/report.html.twig'],
             'json' => ['enabled' => false],
         ], $config['formats']);
         self::assertSame('report', $config['filename_prefix']);
@@ -42,7 +42,7 @@ final class ConfigurationTest extends TestCase
         ], $config['limits']);
         self::assertSame(['enabled' => 'auto', 'max_per_owner' => 10, 'frequencies' => ['daily', 'weekly', 'monthly'], 'default_hour' => 7, 'allow_hour_choice' => true], $config['subscriptions']);
         self::assertSame(['enabled' => false, 'cron' => '5 * * * *', 'default_timezone' => 'UTC', 'batch' => 200, 'max_failures' => 3, 'stale_claim_minutes' => 30], $config['schedule']);
-        self::assertSame(['enabled' => 'auto', 'template' => '@NowoReportKit/email/scheduled_report.html.twig', 'max_attachment_bytes' => 8388608, 'mailer' => null, 'from' => null], $config['mail']);
+        self::assertSame(['enabled' => 'auto', 'template' => '@NowoReportKitBundle/email/scheduled_report.html.twig', 'max_attachment_bytes' => 8388608, 'mailer' => null, 'from' => null], $config['mail']);
         self::assertSame(['attempts' => 3, 'lock_timeout_ms' => 5000], $config['concurrency']);
         self::assertSame(['status' => 409, 'retry_after' => 1], $config['conflict_response']);
         self::assertSame(['base_url' => null], $config['links']);
@@ -122,7 +122,7 @@ final class ConfigurationTest extends TestCase
         yield 'base url' => [['links' => ['base_url' => 'example.com']], 'Expected null or an absolute http(s) URL'];
         yield 'path' => [['web_ui' => ['path_prefix' => '/reports/']], 'Expected an absolute path without a trailing slash'];
         yield 'owner class missing (ZE-I4)' => [['owner' => ['class' => 'App\\Entity\\Missing']], 'Expected null or an existing class name'];
-        yield 'pdf template traversal (ZE-I4)' => [['formats' => ['pdf' => ['template' => '@NowoReportKit/../secret.twig']]], 'Expected a Twig template name'];
+        yield 'pdf template traversal (ZE-I4)' => [['formats' => ['pdf' => ['template' => '@NowoReportKitBundle/../secret.twig']]], 'Expected a Twig template name'];
         yield 'pdf template not twig' => [['formats' => ['pdf' => ['template' => '/etc/passwd']]], 'Expected a Twig template name'];
         yield 'mail template scheme' => [['mail' => ['template' => 'http://x.test/a.twig']], 'Expected a Twig template name'];
         yield 'layout double slash' => [['web_ui' => ['layout_template' => 'a//b.html.twig']], 'Expected a Twig template name'];

@@ -26,12 +26,15 @@ use Symfony\Component\Filesystem\Filesystem;
 
 use function array_keys;
 use function base64_encode;
+use function chmod;
 use function file_exists;
 use function file_put_contents;
+use function fileperms;
 use function glob;
 use function ini_get;
 use function ini_set;
 use function mb_internal_encoding;
+use function mkdir;
 use function scandir;
 use function setlocale;
 use function str_repeat;
@@ -163,12 +166,15 @@ final class PdfClosedTest extends TestCase
 
     public function testTheFontCacheIsWarmedIntoItsDirectory(): void
     {
-        $fonts  = $this->base . '/fonts';
+        $fonts = $this->base . '/fonts';
+        mkdir($fonts, 0775, true);
+        chmod($fonts, 0775); // left by 0.3.x (audit ZFQ-I5)
         $warmer = new DompdfFontCacheWarmer(new PrivateTempDirectory($this->outside), $fonts);
 
         self::assertTrue($warmer->isOptional());
         self::assertSame([], $warmer->warmUp($this->base));
         self::assertDirectoryExists($fonts);
+        self::assertSame(0700, fileperms($fonts) & 07777);
         self::assertSame([], glob($this->outside . '/nowo-report-kit-*'));
 
         $renderer = new DompdfDocumentRenderer(Rendering::twig(['t.html.twig' => 'Hello']), new PrivateTempDirectory($this->base . '/runs'), new RenderLimits(), $fonts, new MockClock());

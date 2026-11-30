@@ -442,9 +442,9 @@ final class NowoReportKitExtension extends Extension implements PrependExtension
                 new Reference('router'),
                 new Reference(TranslatorInterface::class),
                 [
-                    'index'    => $templates['index'] ?? '@NowoReportKit/web/index.html.twig',
-                    'show'     => $templates['show'] ?? '@NowoReportKit/web/show.html.twig',
-                    'sections' => $templates['sections'] ?? '@NowoReportKit/web/_sections.html.twig',
+                    'index'    => $templates['index'] ?? '@NowoReportKitBundle/web/index.html.twig',
+                    'show'     => $templates['show'] ?? '@NowoReportKitBundle/web/show.html.twig',
+                    'sections' => $templates['sections'] ?? '@NowoReportKitBundle/web/_sections.html.twig',
                 ],
                 $web['layout_template'],
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
@@ -471,8 +471,8 @@ final class NowoReportKitExtension extends Extension implements PrependExtension
                     new Reference('router'),
                     new Reference(TranslatorInterface::class),
                     [
-                        'page'     => '@NowoReportKit/web/form.html.twig',
-                        'fragment' => $templates['schedule_dialog'] ?? '@NowoReportKit/web/_dialog_form.html.twig',
+                        'page'     => '@NowoReportKitBundle/web/form.html.twig',
+                        'fragment' => $templates['schedule_dialog'] ?? '@NowoReportKitBundle/web/_dialog_form.html.twig',
                     ],
                     $config['subscriptions']['frequencies'],
                     $config['subscriptions']['default_hour'],

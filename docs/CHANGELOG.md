@@ -7,6 +7,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Twig namespace `@NowoReportKitBundle`** (REQ-TWIG-002, `DependencyInjection\Compiler\TwigNamespacePass`): every path Symfony gives `@NowoReportKit` is given to `@NowoReportKitBundle` in the same order: host `twig.paths`
+  entries for `NowoReportKit`, the override directory `<twig.default_path>/bundles/NowoReportKitBundle/` (by default
+  `templates/bundles/NowoReportKitBundle/`), the bundle views, and the `!` variants (audit ZFQ-L1), so every host override applies through
+  both names. Every bundle default (`formats.pdf.template`,
+  `mail.template`, `web_ui.templates.*` and the schedule pages), view and doc now uses it.
+
+### Deprecated
+
+- The Twig namespace **`@NowoReportKit`** (and `@!NowoReportKit`): it keeps every path it had (host `twig.paths`
+  entries, the `<twig.default_path>/bundles/NowoReportKitBundle/` override, the bundle views), the new namespace gets
+  the same ones, and it is removed in the next major. Use `@NowoReportKitBundle`.
+
+### Security
+
+- **Private temporary directories hardened** (SiteBackup audit EN-I3 rules, REQ-SEC-004; target 0.4.0):
+  `PrivateTempDirectory` now creates each per-render leaf exclusively (non-recursive `mkdir` that fails when the name
+  exists, 128-bit random suffix, 5 attempts, then a clear error; before, `mkdir(..., true)` silently accepted an
+  existing directory, so a name planted on a shared temp dir could be reused) and sets 0700 explicitly. The base
+  (`temp_dir`, or the system temp dir) is checked first and refused, fail closed, when it is a symbolic link, owned by
+  another user (root accepted, as `/tmp`; checked right after the leaf `mkdir` too, so it holds without ext-posix,
+  audit ZFQ-L2), or group / world writable without the sticky bit; a missing configured
+  base is created 0700. The XLSX workbook file is created with `fopen` mode `x` and 0600 (new
+  `PrivateTempDirectory::createFile()`); `discard()` never descends into a symbolic link given as the directory.
+
+### Fixed
+
+- The Dompdf font cache directory is 0700 (was 0775): created so at `cache:warmup`, and an existing 0.3.x directory is
+  tightened at the next warmup (audit ZFQ-I5).
+
 ### Changed
 
 - PHP 8.6: `composer.json` allows PHP below 8.7 (was below 8.6). CI adds a forward-compatibility workflow with a

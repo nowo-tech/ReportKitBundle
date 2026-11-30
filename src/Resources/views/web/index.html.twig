@@ -3,7 +3,7 @@
   (title, description, "Open"), then the viewer's *Scheduled by e-mail* table (S3; `subscriptions` is a UiKit Table
   or null) with pause / resume / delete links that open one lazy remote dialog (`dialog_id`): no form per row.
   Variables: page (UiKit ListPage), subscriptions (Table|null), dialog_id. Block: report_kit_subscriptions.
-  Override with web_ui.templates.index or {% extends '@!NowoReportKit/web/index.html.twig' %} (docs/TEMPLATES.md).
+  Override with web_ui.templates.index or {% extends '@!NowoReportKitBundle/web/index.html.twig' %} (docs/TEMPLATES.md).
 #}
 {% extends '@NowoUiKitBundle/page/list.html.twig' %}
 

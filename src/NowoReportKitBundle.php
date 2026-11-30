@@ -6,6 +6,7 @@ namespace Nowo\ReportKitBundle;
 
 use Nowo\ReportKitBundle\Contract\TranslationDomain;
 use Nowo\ReportKitBundle\DependencyInjection\Compiler\RenderingRequirementsPass;
+use Nowo\ReportKitBundle\DependencyInjection\Compiler\TwigNamespacePass;
 use Nowo\ReportKitBundle\DependencyInjection\Compiler\WebUiRequirementsPass;
 use Nowo\ReportKitBundle\DependencyInjection\NowoReportKitExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -24,7 +25,7 @@ use Symfony\Component\HttpKernel\Bundle\Bundle;
  */
 final class NowoReportKitBundle extends Bundle
 {
-    /** Translation domain of the bundle UI copy (REQ-I18N-003) and Twig namespace (REQ-TWIG-002). */
+    /** Translation domain of the bundle UI copy (REQ-I18N-003); the same string is the Twig namespace (REQ-TWIG-002, {@see TwigNamespacePass}). */
     public const TRANSLATION_DOMAIN = TranslationDomain::NAME;
 
     /**
@@ -33,6 +34,7 @@ final class NowoReportKitBundle extends Bundle
     public function build(ContainerBuilder $container): void
     {
         parent::build($container);
+        $container->addCompilerPass(new TwigNamespacePass());
         $container->addCompilerPass(new RenderingRequirementsPass());
         $container->addCompilerPass(new WebUiRequirementsPass());
     }

@@ -38,19 +38,19 @@ final class PageContractTest extends PageContractTestCase
 
     public static function pageFixtures(): iterable
     {
-        yield 'report list' => new PageFixture('@NowoReportKit/web/index.html.twig', ['page' => self::index([['title' => 'Orders', 'description' => 'Orders by status', 'href' => '/reports/orders']])]);
-        yield 'report list (empty)' => new PageFixture('@NowoReportKit/web/index.html.twig', ['page' => self::index([])]);
-        yield 'report page' => new PageFixture('@NowoReportKit/web/show.html.twig', self::show(true));
-        yield 'report page (context fallback, no data)' => new PageFixture('@NowoReportKit/web/show.html.twig', self::show(false));
-        yield 'report page with the schedule dialog (S3)' => new PageFixture('@NowoReportKit/web/show.html.twig', ['dialog_id' => 'report-kit-dialog'] + self::show(true));
-        yield 'report list with subscriptions (S3)' => new PageFixture('@NowoReportKit/web/index.html.twig', ['page' => self::index([]), 'subscriptions' => new Table([new Column('report', self::label('subscriptions.column.report'))], [['report' => 'Orders']], caption: self::label('subscriptions.title'), bundle: self::DOMAIN), 'dialog_id' => 'report-kit-dialog']);
-        yield 'report list with no subscription (S3)' => new PageFixture('@NowoReportKit/web/index.html.twig', ['page' => self::index([]), 'subscriptions' => new Table([new Column('report')], [], bundle: self::DOMAIN), 'dialog_id' => 'report-kit-dialog']);
-        yield 'schedule page (S3)' => new PageFixture('@NowoReportKit/web/form.html.twig', self::schedule());
+        yield 'report list' => new PageFixture('@NowoReportKitBundle/web/index.html.twig', ['page' => self::index([['title' => 'Orders', 'description' => 'Orders by status', 'href' => '/reports/orders']])]);
+        yield 'report list (empty)' => new PageFixture('@NowoReportKitBundle/web/index.html.twig', ['page' => self::index([])]);
+        yield 'report page' => new PageFixture('@NowoReportKitBundle/web/show.html.twig', self::show(true));
+        yield 'report page (context fallback, no data)' => new PageFixture('@NowoReportKitBundle/web/show.html.twig', self::show(false));
+        yield 'report page with the schedule dialog (S3)' => new PageFixture('@NowoReportKitBundle/web/show.html.twig', ['dialog_id' => 'report-kit-dialog'] + self::show(true));
+        yield 'report list with subscriptions (S3)' => new PageFixture('@NowoReportKitBundle/web/index.html.twig', ['page' => self::index([]), 'subscriptions' => new Table([new Column('report', self::label('subscriptions.column.report'))], [['report' => 'Orders']], caption: self::label('subscriptions.title'), bundle: self::DOMAIN), 'dialog_id' => 'report-kit-dialog']);
+        yield 'report list with no subscription (S3)' => new PageFixture('@NowoReportKitBundle/web/index.html.twig', ['page' => self::index([]), 'subscriptions' => new Table([new Column('report')], [], bundle: self::DOMAIN), 'dialog_id' => 'report-kit-dialog']);
+        yield 'schedule page (S3)' => new PageFixture('@NowoReportKitBundle/web/form.html.twig', self::schedule());
     }
 
     public function testReportPageRegions(): void
     {
-        $html = $this->renderPage(new PageFixture('@NowoReportKit/web/show.html.twig', self::show(true)))->html;
+        $html = $this->renderPage(new PageFixture('@NowoReportKitBundle/web/show.html.twig', self::show(true)))->html;
 
         foreach (['report-kit-meta', 'report-kit-filters', 'report-kit-section', 'report-kit-chart', 'report-kit-series-stats', 'report-kit-table', 'report-kit-glance'] as $testid) {
             self::assertStringContainsString('data-testid="' . $testid . '"', $html);
@@ -63,7 +63,7 @@ final class PageContractTest extends PageContractTestCase
 
     protected static function templatePaths(): array
     {
-        return ['NowoReportKit' => dirname(__DIR__, 3) . '/src/Resources/views'];
+        return ['NowoReportKitBundle' => dirname(__DIR__, 3) . '/src/Resources/views'];
     }
 
     protected static function translationDirs(): array
@@ -120,7 +120,7 @@ final class PageContractTest extends PageContractTestCase
             'sections'          => ScreenSections::build($report, '#1c7ed6', 120, 180),
             'filters'           => $filters,
             'filters_action'    => '/reports/orders',
-            'sections_template' => '@NowoReportKit/web/_sections.html.twig',
+            'sections_template' => '@NowoReportKitBundle/web/_sections.html.twig',
             'context_fallback'  => !$data,
         ];
     }
