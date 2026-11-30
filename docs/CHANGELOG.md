@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `Contract\TranslationDomain::NAME` (`NowoReportKitBundle::TRANSLATION_DOMAIN` keeps the same value).
 - Two legacy dependencies stay in `skip_violations` until 1.0.0 (`ReportKitConflictException` on transaction-doctrine
   types, `ScheduledReportRunner`'s `?LocaleSwitcher` argument).
+- Demo: Symfony 8.2.
 
 ## [0.3.0] - 2026-11-23
 
