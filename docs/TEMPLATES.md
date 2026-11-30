@@ -77,7 +77,7 @@ override the bundle template in `templates/bundles/NowoReportKitBundle/pdf/repor
 same order: `twig.paths` entries for `NowoReportKit`, `<twig.default_path>/bundles/NowoReportKitBundle/`, the bundle
 views. `@NowoReportKit/…` (and `@!NowoReportKit/…`) keeps working but is **deprecated** and is removed in the next
 major; see
-[UPGRADING.md](UPGRADING.md#unreleased-to-040).
+[UPGRADING.md](UPGRADING.md#to-040-to-040).
 
 Keep autoescaping on and embed images as data URIs only: the closed Dompdf setup refuses every other source. Do not
 declare `@font-face` in PDF templates (audit ZG-I2): Dompdf would install the font into its shared font directory and
