@@ -49,7 +49,7 @@ final readonly class PdfReportRenderer implements ReportRendererInterface
         private ReportBrandResolverInterface $brands,
         private TranslatorInterface $translator,
         private RenderLimits $limits,
-        private string $template = '@NowoReportKit/pdf/report.html.twig',
+        private string $template = '@NowoReportKitBundle/pdf/report.html.twig',
         private string $paper = 'A4',
         private ?BrandAssetReaderInterface $assets = null,
     ) {

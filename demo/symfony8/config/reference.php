@@ -1818,7 +1818,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         pdf?: array{
  *             enabled?: scalar|Param|null, // true, false or "auto" (on when the integration is installed) // Default: "auto"
  *             paper?: "A4"|"A3"|"letter"|"legal"|Param, // Default: "A4"
- *             template?: scalar|Param|null, // Default: "@NowoReportKit/pdf/report.html.twig"
+ *             template?: scalar|Param|null, // Default: "@NowoReportKitBundle/pdf/report.html.twig"
  *         },
  *         json?: array{
  *             enabled?: bool|Param, // API only // Default: false
@@ -1871,7 +1871,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     mail?: array{
  *         enabled?: scalar|Param|null, // true, false or "auto" (on when the integration is installed) // Default: "auto"
- *         template?: scalar|Param|null, // Default: "@NowoReportKit/email/scheduled_report.html.twig"
+ *         template?: scalar|Param|null, // Default: "@NowoReportKitBundle/email/scheduled_report.html.twig"
  *         max_attachment_bytes?: int|Param, // Default: 8388608
  *         mailer?: scalar|Param|null, // ReportMailerInterface service; null = Symfony Mailer with mail.template // Default: null
  *         from?: scalar|Param|null, // Sender address of the default mailer; null = the mailer's own default headers // Default: null

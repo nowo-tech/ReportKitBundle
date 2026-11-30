@@ -16,7 +16,7 @@
 - Optional engines (Q-O3): `dompdf/dompdf ^3.1` for PDF, `openspout/openspout ^4.28 || ^5.0` for XLSX; CSV needs nothing.
 - A translator (`framework.translator`) and, for the PDF, `symfony/twig-bundle`.
 - Twig Extra (REQ-TWIG-004): the package requires `twig/extra-bundle` and `twig/string-extra`; enable
-  `Twig\Extra\TwigExtraBundle\TwigExtraBundle` (Flex does it) in every app that renders `@NowoReportKit/...` templates.
+  `Twig\Extra\TwigExtraBundle\TwigExtraBundle` (Flex does it) in every app that renders `@NowoReportKitBundle/...` templates.
 
 ## Install
 

@@ -68,12 +68,12 @@ final class SupportTest extends TestCase
     public function testConfiguredTemplatesMustExistZeI4(): void
     {
         $twig = Rendering::twig();
-        $ok   = new TemplateCheckWarmer($twig, ['formats.pdf.template' => '@NowoReportKit/pdf/report.html.twig']);
+        $ok   = new TemplateCheckWarmer($twig, ['formats.pdf.template' => '@NowoReportKitBundle/pdf/report.html.twig']);
         self::assertFalse($ok->isOptional());
         self::assertSame([], $ok->warmUp('/cache'));
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('"nowo_report_kit.formats.pdf.template" names the template "@NowoReportKit/pdf/typo.html.twig", which does not exist.');
-        (new TemplateCheckWarmer($twig, ['formats.pdf.template' => '@NowoReportKit/pdf/typo.html.twig']))->warmUp('/cache');
+        $this->expectExceptionMessage('"nowo_report_kit.formats.pdf.template" names the template "@NowoReportKitBundle/pdf/typo.html.twig", which does not exist.');
+        (new TemplateCheckWarmer($twig, ['formats.pdf.template' => '@NowoReportKitBundle/pdf/typo.html.twig']))->warmUp('/cache');
     }
 }

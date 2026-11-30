@@ -386,7 +386,7 @@ nowo_report_kit:
     formats:
         csv:  { enabled: true }
         xlsx: { enabled: auto }                   # auto = OpenSpout installed
-        pdf:  { enabled: auto, paper: A4, template: '@NowoReportKit/pdf/report.html.twig' }
+        pdf:  { enabled: auto, paper: A4, template: '@NowoReportKitBundle/pdf/report.html.twig' }
         json: { enabled: false }                  # API only
     filename_prefix: 'report'                     # Beacon: 'beacon-report'
     brand: { resolver: null }
@@ -401,7 +401,7 @@ nowo_report_kit:
         max_pdf_html_bytes: 5242880
     subscriptions: { enabled: true, max_per_owner: 10, frequencies: [daily, weekly, monthly], default_hour: 7, allow_hour_choice: true }
     schedule: { enabled: false, cron: '5 * * * *', default_timezone: UTC, batch: 200, max_failures: 3, stale_claim_minutes: 30 }
-    mail: { enabled: auto, template: '@NowoReportKit/email/scheduled_report.html.twig', max_attachment_bytes: 8388608 }
+    mail: { enabled: auto, template: '@NowoReportKitBundle/email/scheduled_report.html.twig', max_attachment_bytes: 8388608 }
     links: { base_url: null }                     # null = router default_uri
     retention: { run_days: 90, batch_size: 500 }
     messenger: { max_seconds: 50 }

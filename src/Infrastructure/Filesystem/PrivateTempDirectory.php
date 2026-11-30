@@ -41,7 +41,7 @@ use const DIRECTORY_SEPARATOR;
  * Callers remove it in `finally` ({@see self::discard()}), whatever happens (fixes Beacon's XLSX temp-file leak in long-lived
  * workers).
  *
- * 0.3.1+ (SiteBackup EN-I3 rules, REQ-SEC-004): the leaf is created exclusively (a non-recursive `mkdir` that fails
+ * 0.4.0+ (SiteBackup EN-I3 rules, REQ-SEC-004): the leaf is created exclusively (a non-recursive `mkdir` that fails
  * when the name exists, 128-bit random suffix, a few attempts), so a pre-planted directory or symbolic link is never
  * reused; the base (`temp_dir`, or the system temp dir) is checked first and refused, fail closed, when it is a
  * symbolic link, owned by another user (root is accepted: `/tmp`), or group / world writable without the sticky bit.

@@ -7,9 +7,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Twig namespace `@NowoReportKitBundle`** (REQ-TWIG-002): the bundle templates, host overrides in
+  `templates/bundles/NowoReportKitBundle/` and `@!NowoReportKitBundle/…` for the original
+  (`DependencyInjection\Compiler\TwigNamespacePass::TWIG_NAMESPACE`). Every bundle default (`formats.pdf.template`,
+  `mail.template`, `web_ui.templates.*` and the schedule pages), view and doc now uses it.
+
+### Deprecated
+
+- The Twig namespace **`@NowoReportKit`** (and `@!NowoReportKit`): it still resolves to the same templates and the same
+  override directory, and is removed in the next major. Use `@NowoReportKitBundle`.
+
 ### Security
 
-- **Private temporary directories hardened** (SiteBackup audit EN-I3 rules, REQ-SEC-004; target 0.3.1):
+- **Private temporary directories hardened** (SiteBackup audit EN-I3 rules, REQ-SEC-004; target 0.4.0):
   `PrivateTempDirectory` now creates each per-render leaf exclusively (non-recursive `mkdir` that fails when the name
   exists, 128-bit random suffix, 5 attempts, then a clear error; before, `mkdir(..., true)` silently accepted an
   existing directory, so a name planted on a shared temp dir could be reused) and sets 0700 explicitly. The base

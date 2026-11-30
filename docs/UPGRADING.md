@@ -2,15 +2,37 @@
 
 ## Table of contents
 
-- [Unreleased (to 0.3.1)](#unreleased-to-031)
+- [Unreleased (to 0.4.0)](#unreleased-to-040)
 - [Unreleased (S3, to 0.3.0)](#unreleased-s3-to-030)
 - [To 0.3.0](#to-030)
 - [To 0.2.0](#to-020)
 - [To 0.1.0](#to-010)
 
-## Unreleased (to 0.3.1)
+## Unreleased (to 0.4.0)
 
-No configuration change. Exports (PDF, XLSX) and the font-cache warmup now **fail closed** with a
+```bash
+composer update nowo-tech/report-kit-bundle
+```
+
+No new configuration option.
+
+### Twig namespace `@NowoReportKitBundle` (REQ-TWIG-002)
+
+The bundle templates are now `@NowoReportKitBundle/…`. The old `@NowoReportKit/…` keeps working (same files, same
+override directory `templates/bundles/NowoReportKitBundle/`, which does not move) but is deprecated and goes in the
+next major. Update your configuration (`formats.pdf.template`, `mail.template`, `web_ui.templates.*`), your templates
+(`include`, `extends`, `embed`, `form_theme`) and your PHP render calls:
+
+```bash
+# find
+grep -rnE "@!?NowoReportKit/" config templates src
+# replace (GNU sed; on macOS use sed -i '')
+grep -rlE "@!?NowoReportKit/" config templates src | xargs sed -i -E 's#@(!?)NowoReportKit/#@\1NowoReportKitBundle/#g'
+```
+
+### Temporary directories fail closed
+
+Exports (PDF, XLSX) and the font-cache warmup now **fail closed** with a
 `RuntimeException` naming the directory when the temp base is unsafe:
 
 - `temp_dir` (or, when it is null, `sys_get_temp_dir()`) is a symbolic link: point `temp_dir` at the real path;

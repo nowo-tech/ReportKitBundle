@@ -120,7 +120,7 @@ S1, the page access since S2, the scheduled path since S3.
   **effective** scope, never the requested one. Same answer for unknown, unreadable and look-alike (`Project-A` vs
   `project-a`) contexts.
 - **Report links** (`Report::$link`) are local paths or `https://` URLs only.
-- **Temporary files (0.3.1, SiteBackup EN-I3 rules).** Every render that needs disk (Dompdf's chroot and temp dir,
+- **Temporary files (0.4.0, SiteBackup EN-I3 rules).** Every render that needs disk (Dompdf's chroot and temp dir,
   OpenSpout's temp folder and the `.xlsx` it writes, the font-cache probe at warmup) works in one
   `Infrastructure\Filesystem\PrivateTempDirectory` leaf under `temp_dir` (or the system temp dir): created with a
   non-recursive `mkdir` that fails when the name exists (`nowo-report-kit-` + 128 random bits, 5 attempts, then an
@@ -154,7 +154,7 @@ From contract §6. Each threat names the control that answers it and the slice t
 | Double or replayed mail | Unique run row per slot, `sending` mark before the hand-over, atomic claim, idempotent handlers | S3 |
 | A mail sent before the data is committed | Runner refuses to run inside a transaction; events after commit | S3 |
 | Worker-mode bleed | No report, owner or scope memo across requests; temp files per call; N-request test | S1–S3 |
-| Shared temp dir (symlink / pre-creation, other local users) | Exclusive 0700 leaf with random name, 0600 files via `fopen` `x`, base refused when symlinked, foreign-owned or writable by others without sticky bit; removal in `finally` | 0.3.1 |
+| Shared temp dir (symlink / pre-creation, other local users) | Exclusive 0700 leaf with random name, 0600 files via `fopen` `x`, base refused when symlinked, foreign-owned or writable by others without sticky bit; removal in `finally` | 0.4.0 |
 
 ## Audits
 
@@ -170,14 +170,14 @@ Run before every tag (`docs/RELEASE.md`); each slice updates the status column.
 | --- | --- |
 | `docs/SECURITY.md` and `.github/SECURITY.md` present | ✅ |
 | `.env` files ignored; no secrets in the repository | ✅ (demo uses placeholder values) |
-| Safe recipe / config defaults | ✅ (`enabled: false`; web UI and schedules off by default; PDF / XLSX refused without their engine; JSON off; temp base checked, fail closed, 0.3.1) |
+| Safe recipe / config defaults | ✅ (`enabled: false`; web UI and schedules off by default; PDF / XLSX refused without their engine; JSON off; temp base checked, fail closed, 0.4.0) |
 | Input validation / output escaping | ✅ (value objects validate on construction; raw parameters resolved against the type schema; Twig auto-escape in the PDF template; escaped SVG labels; CSV formula guard; XLSX string cells) |
 | `composer audit` clean | ✅ (CI) |
 | No secrets / personal data in logs | ✅ (S3 logs subscription ids, slots, counts and exception classes only; never report content or addresses) |
 | Cryptography | — (none) |
-| Permissions / exposure | ✅ (S2: firewall rule + `web_ui.security.access_roles` or an access checker, scope resolver; S3: owner-only subscriptions, access re-checked at every run; temp files 0700 / 0600, 0.3.1) |
+| Permissions / exposure | ✅ (S2: firewall rule + `web_ui.security.access_roles` or an access checker, scope resolver; S3: owner-only subscriptions, access re-checked at every run; temp files 0700 / 0600, 0.4.0) |
 | Limits / DoS | ✅ (row, cell, render-time and HTML-size limits; rate limits from S2) |
-| REQ-SEC-004 AI audit recorded | S1 (ZE, ZG), S2 (ZY), S3 (ZAD, before 0.3.0); 0.3.1 temp-directory hardening: in the batch audit before its tag |
+| REQ-SEC-004 AI audit recorded | S1 (ZE, ZG), S2 (ZY), S3 (ZAD, before 0.3.0); 0.4.0 temp-directory hardening: in the batch audit before its tag |
 
 ## Reporting
 

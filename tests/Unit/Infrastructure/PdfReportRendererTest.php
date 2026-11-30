@@ -201,7 +201,7 @@ final class PdfReportRendererTest extends TestCase
         $translator ??= Rendering::translator();
         $pdf = new DompdfDocumentRenderer(Rendering::twig(), new PrivateTempDirectory($this->base), new RenderLimits(), $this->base . '/no-cache', new MockClock());
 
-        return new PdfReportRenderer($pdf, $brands, $translator, new RenderLimits(), '@NowoReportKit/pdf/report.html.twig', 'A4', $assets);
+        return new PdfReportRenderer($pdf, $brands, $translator, new RenderLimits(), '@NowoReportKitBundle/pdf/report.html.twig', 'A4', $assets);
     }
 
     private function render(PdfReportRenderer $renderer, Report $report): string

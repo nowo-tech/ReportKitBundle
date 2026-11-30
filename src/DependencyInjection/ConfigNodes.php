@@ -143,7 +143,7 @@ final class ConfigNodes
         $default === null ? $node->defaultNull() : $node->defaultValue($default);
         $node->validate()
                 ->ifTrue(static fn (mixed $value): bool => $value !== null && !self::isTemplateName($value))
-                ->thenInvalid('Expected a Twig template name such as "@NowoReportKit/pdf/report.html.twig" (letters, digits, "_", "-", "." and "/", ending in ".twig", no ".."), got %s.')
+                ->thenInvalid('Expected a Twig template name such as "@NowoReportKitBundle/pdf/report.html.twig" (letters, digits, "_", "-", "." and "/", ending in ".twig", no ".."), got %s.')
             ->end();
 
         return $node;

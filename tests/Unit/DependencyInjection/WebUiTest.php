@@ -38,7 +38,7 @@ final class WebUiTest extends TestCase
         self::assertSame('app.area', (string) $container->getAlias('nowo_report_kit.web.access_checker'));
         self::assertFalse($container->hasDefinition('nowo_report_kit.permission_checker_warmer'), 'a checker is configured');
         $templates = $container->getDefinition('nowo_report_kit.web.controller')->getArgument(11);
-        self::assertSame(['index' => '@NowoReportKit/web/index.html.twig', 'show' => '@App/show.html.twig', 'sections' => '@NowoReportKit/web/_sections.html.twig'], $templates);
+        self::assertSame(['index' => '@NowoReportKitBundle/web/index.html.twig', 'show' => '@App/show.html.twig', 'sections' => '@NowoReportKitBundle/web/_sections.html.twig'], $templates);
         foreach ([OwnerResolverInterface::class, ReportScopeResolverInterface::class, ReportAccessCheckerInterface::class, ReportKitAccessCheckerInterface::class] as $alias) {
             self::assertTrue($container->hasAlias($alias));
         }

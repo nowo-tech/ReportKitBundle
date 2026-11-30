@@ -36,7 +36,7 @@ use function symlink;
 use function sys_get_temp_dir;
 
 /**
- * 0.3.1 (SiteBackup EN-I3 / REQ-SEC-004): exclusive leaves, owner-only modes, a checked base that fails closed,
+ * 0.4.0 (SiteBackup EN-I3 / REQ-SEC-004): exclusive leaves, owner-only modes, a checked base that fails closed,
  * cleanup in `finally`, nothing left behind in a long-lived worker.
  */
 final class PrivateTempDirectoryTest extends TestCase

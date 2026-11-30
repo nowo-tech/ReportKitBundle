@@ -30,7 +30,7 @@ use function method_exists;
 final readonly class SymfonyReportMailer implements ReportMailerInterface
 {
     /** Text twin of the default template. */
-    public const TEXT_TEMPLATE = '@NowoReportKit/email/scheduled_report.txt.twig';
+    public const TEXT_TEMPLATE = '@NowoReportKitBundle/email/scheduled_report.txt.twig';
 
     /**
      * @param string $template `mail.template`
@@ -42,7 +42,7 @@ final readonly class SymfonyReportMailer implements ReportMailerInterface
         private Environment $twig,
         private TranslatorInterface $translator,
         private ReportBrandResolverInterface $brands,
-        private string $template = '@NowoReportKit/email/scheduled_report.html.twig',
+        private string $template = '@NowoReportKitBundle/email/scheduled_report.html.twig',
         private ?string $from = null,
         private ?object $readiness = null,
     ) {

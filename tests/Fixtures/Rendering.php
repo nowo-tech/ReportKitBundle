@@ -41,7 +41,7 @@ final class Rendering
     public static function twig(array $templates = []): Environment
     {
         $files = new FilesystemLoader();
-        $files->addPath(dirname(__DIR__, 2) . '/src/Resources/views', 'NowoReportKit');
+        $files->addPath(dirname(__DIR__, 2) . '/src/Resources/views', 'NowoReportKitBundle');
         $twig = new Environment(new ChainLoader([new ArrayLoader($templates), $files]), ['strict_variables' => true, 'autoescape' => 'html']);
         $twig->addExtension(new TranslationExtension(self::translator()));
 
