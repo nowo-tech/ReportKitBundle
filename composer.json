@@ -157,7 +157,8 @@
         "sort-packages": true,
         "audit": {
             "ignore": {
-                "GHSA-2fjp-6r8q-fg35": "dev-only test dependency (PDF text assertions); no fixed release; not shipped"
+                "GHSA-2fjp-6r8q-fg35": "dev-only test dependency (PDF text assertions); no fixed release; not shipped",
+                "PKSA-ktsg-5w3y-mfc6": "dev-only test dependency (PDF text assertions); no fixed release; not shipped"
             }
         },
         "allow-plugins": {
