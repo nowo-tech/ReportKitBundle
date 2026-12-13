@@ -3,6 +3,7 @@
 ## Table of contents
 
 - [Unreleased (to 0.4.0)](#unreleased-to-040)
+- [To 0.4.1](#to-041)
 - [To 0.4.0](#to-040)
   - [Twig namespace `@NowoReportKitBundle` (REQ-TWIG-002)](#twig-namespace-noworeportkitbundle-req-twig-002)
   - [Temporary directories fail closed](#temporary-directories-fail-closed)
@@ -12,6 +13,14 @@
 - [To 0.1.0](#to-010)
 
 ## Unreleased (to 0.4.0)
+
+## To 0.4.1
+
+From **0.4.0**:
+
+```bash
+composer update nowo-tech/report-kit-bundle
+```
 
 ## To 0.4.0
 
