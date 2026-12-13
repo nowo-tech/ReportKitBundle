@@ -17,7 +17,9 @@
 
 ![FrankenPHP Friendly Worker Mode](docs/images/frankenphp-friendly.png)
 
-This bundle is built for **FrankenPHP worker mode with the kernel kept alive and not reset between requests**: no
+This bundle is **FrankenPHP worker mode friendly**.
+
+It is built for the kernel kept alive and not reset between requests: no
 request state in services, a worker test (one kernel, 2,000 requests) and a worker export test (500 alternating PDF /
 XLSX / CSV exports by two owners in two locales, no temporary file left, flat memory).
 
@@ -104,7 +106,7 @@ Every key of the contract is already accepted (strict tree): [docs/CONFIGURATION
 
 ## Demo
 
-`demo/symfony8`: Symfony 8.1, FrankenPHP worker mode, MySQL, on http://localhost:8223 (`make -C demo up`), Mailpit on http://localhost:8224. The demo shell is UiKit; sign in as `alice` or `bob` (demo users, no password) and open `/reports`; schedule a report with *Schedule by e-mail*, then use *Send my due reports now* on the home page and read the mail in Mailpit. Run the Playwright e2e with `make test-e2e` and refresh the screenshots with `make demo-screenshots`.
+`demo/symfony8`: Symfony 8.2, FrankenPHP worker mode, MySQL, on http://localhost:8223 (`make -C demo up`), Mailpit on http://localhost:8224. The demo shell is UiKit; sign in as `alice` or `bob` (demo users, no password) and open `/reports`; schedule a report with *Schedule by e-mail*, then use *Send my due reports now* on the home page and read the mail in Mailpit. Run the Playwright e2e with `make test-e2e` and refresh the screenshots with `make demo-screenshots`.
 
 ![Report list of the demo](docs/images/demo/report-list.webp)
 

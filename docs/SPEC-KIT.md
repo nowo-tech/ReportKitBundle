@@ -206,7 +206,7 @@ find src config -type f | wc -l
 
 The **Total production sources** row in `code-inventory.md` must match this count.
 
-In **ReportKitBundle**, the baseline inventory covers **12/12** files under `src/` (4 PHP, 7 translation catalogues, the XML mapping folder README; no `config/` files) — see [`specs/001-baseline/code-inventory.md`](../specs/001-baseline/code-inventory.md).
+In **ReportKitBundle**, the baseline inventory covers **170/170** files under `src/` — see [`specs/001-baseline/code-inventory.md`](../specs/001-baseline/code-inventory.md).
 
 ---
 
