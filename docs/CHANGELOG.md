@@ -15,6 +15,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- CI: `composer audit --locked` no longer fails on GHSA-2fjp-6r8q-fg35 (`smalot/pdfparser` <= 2.14.0, dev-only test
+  dependency, no fixed release); documented ignore in `composer.json` and `docs/SECURITY.md` (REQ-CI-003).
+
+### Changed
+
+- README: canonical worker-mode sentence "This bundle is **FrankenPHP worker mode friendly**." (REQ-DOCS-017).
+- Spec Kit code inventory brought up to date: 170/170 files under `src/` (was 67).
+
 ## [0.4.0] - 2026-11-30
 
 ### Added

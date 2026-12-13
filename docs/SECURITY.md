@@ -162,6 +162,14 @@ S3 (scheduled runs: access re-check and mail) and S6 (public API) need an **imme
 that contains them; the other slices are audited in the batch before 1.0.0, together with the `bundle-req-audit` at
 100 %.
 
+### Accepted advisory: smalot/pdfparser (GHSA-2fjp-6r8q-fg35)
+
+`smalot/pdfparser` <= 2.14.0 has a High denial-of-service advisory (GHSA-2fjp-6r8q-fg35) and no fixed release exists.
+It is a `require-dev` package used only by the tests to assert PDF text; it is not in `require`, not referenced from
+`src/` and not installed in a host. The advisory is ignored in `composer.json` (`config.audit.ignore`) with that
+reason so `composer audit --locked` in CI stays meaningful for every other package. Remove the ignore and bump the
+package when a fixed version ships.
+
 ## Release security checklist (12.4.1)
 
 Run before every tag (`docs/RELEASE.md`); each slice updates the status column.
