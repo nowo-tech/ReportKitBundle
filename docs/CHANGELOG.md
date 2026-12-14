@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## Table of contents
 
 - [[Unreleased]](#unreleased)
+- [[0.5.0] - 2026-12-14](#050---2026-12-14)
 - [[0.4.1] - 2026-12-13](#041---2026-12-13)
 - [[0.4.0] - 2026-11-30](#040---2026-11-30)
 - [[0.3.0] - 2026-11-23](#030---2026-11-23)
@@ -15,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - [[0.1.0] - 2026-11-22](#010---2026-11-22)
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-14
 
 ### Fixed
 

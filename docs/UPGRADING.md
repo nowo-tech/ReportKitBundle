@@ -3,6 +3,7 @@
 ## Table of contents
 
 - [Unreleased (to 0.5.0)](#unreleased-to-050)
+- [To 0.5.0](#to-050)
 - [To 0.4.1](#to-041)
 - [To 0.4.0](#to-040)
   - [Twig namespace `@NowoReportKitBundle` (REQ-TWIG-002)](#twig-namespace-noworeportkitbundle-req-twig-002)
@@ -13,6 +14,14 @@
 - [To 0.1.0](#to-010)
 
 ## Unreleased (to 0.5.0)
+
+## To 0.5.0
+
+From **0.4.1**:
+
+```bash
+composer update nowo-tech/report-kit-bundle
+```
 
 From **0.4.1**:
 
