@@ -36,6 +36,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * The S3 functional suite, run on both host kinds and on every database of the CI matrix: create (cap, exact owners),
@@ -287,6 +288,85 @@ abstract class SubscriptionFunctionalTestCase extends KernelTestCase
         self::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM ' . $this->host()->tablePrefix() . 'report_subscription WHERE owner_id = ?', ['alice']));
         $this->subscribe('bob');
         self::assertCount(1, $listener->events);
+    }
+
+    /**
+     * Audit ZJM R1: `kernel.reset` (Messenger after every message, the test client between requests) inside a host
+     * transaction neither runs nor drops anything: the event of the unit committed before it and the event of the open
+     * transaction both arrive once the host commits.
+     */
+    public function testKernelResetInsideATransactionKeepsCommittedAndHeldEvents(): void
+    {
+        $connection = $this->connection();
+        $listener   = $this->service(RecordingListener::class);
+        $connection->beginTransaction();
+        $this->subscribe('alice');
+        $connection->commit();
+        $connection->beginTransaction();
+        $this->subscribe('bob');
+        $this->boundary()->onBoundary();
+        $resetter = $this->service('services_resetter');
+        self::assertInstanceOf(ResetInterface::class, $resetter);
+        $resetter->reset();
+        self::assertSame(1, $connection->getTransactionNestingLevel());
+        self::assertSame([], $listener->events, 'nothing runs inside the open transaction');
+        $connection->commit();
+        $this->boundary()->onBoundary();
+        self::assertSame(['alice', 'bob'], $this->owners($listener), 'nothing committed is dropped');
+    }
+
+    /**
+     * Audit ZJM R1: `kernel.reset` at level 0 delivers the ready events, then forgets what was never committed.
+     */
+    public function testKernelResetAtLevelZeroDeliversReadyEvents(): void
+    {
+        $connection = $this->connection();
+        $listener   = $this->service(RecordingListener::class);
+        $connection->beginTransaction();
+        $this->subscribe('alice');
+        $connection->commit();
+        $this->boundary(); // built by the first boundary event of the process, before any kernel.reset
+        $resetter = $this->service('services_resetter');
+        self::assertInstanceOf(ResetInterface::class, $resetter);
+        $resetter->reset();
+        self::assertCount(1, $listener->events);
+        $queue = $this->service(AfterCommitQueue::class);
+        self::assertInstanceOf(AfterCommitQueue::class, $queue);
+        self::assertSame(0, $queue->readyCount());
+    }
+
+    /**
+     * Audit ZJM R2: a write inside a savepoint the host rolls back is never announced; a released savepoint keeps it.
+     */
+    public function testASavepointRollbackDropsItsEvent(): void
+    {
+        $connection = $this->connection();
+        $listener   = $this->service(RecordingListener::class);
+        $connection->beginTransaction();
+        $connection->beginTransaction();
+        $this->subscribe('alice');
+        $connection->rollBack();
+        $connection->beginTransaction();
+        $this->subscribe('bob');
+        $connection->commit();
+        $connection->commit();
+        $this->boundary()->onBoundary();
+        self::assertSame(['bob'], $this->owners($listener));
+        self::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM ' . $this->host()->tablePrefix() . 'report_subscription WHERE owner_id = ?', ['alice']));
+    }
+
+    /**
+     * @return list<string> owner ids of the recorded subscription events, in order
+     */
+    private function owners(RecordingListener $listener): array
+    {
+        $owners = [];
+        foreach ($listener->events as $event) {
+            self::assertInstanceOf(ReportSubscriptionChangedEvent::class, $event);
+            $owners[] = $event->owner->id;
+        }
+
+        return $owners;
     }
 
     protected function boundary(): AfterCommitQueueResetListener
