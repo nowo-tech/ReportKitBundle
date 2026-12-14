@@ -39,7 +39,7 @@
     ],
     "require": {
         "php": ">=8.2 <8.7",
-        "doctrine/dbal": "^3.9 || ^4.0",
+        "doctrine/dbal": "^4.0",
         "doctrine/orm": "^3.3",
         "doctrine/persistence": "^3.4 || ^4.0",
         "nowo-tech/brand-contracts": "^1.1",

@@ -1,0 +1,259 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Nowo\ReportKitBundle\Tests\Unit\Infrastructure;
+
+use ArrayObject;
+use Doctrine\DBAL\Configuration;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Driver\Connection as DriverConnection;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\Persistence\ObjectManager;
+use Nowo\ReportKitBundle\Infrastructure\Persistence\AfterCommitConnection;
+use Nowo\ReportKitBundle\Infrastructure\Persistence\AfterCommitMiddleware;
+use Nowo\ReportKitBundle\Infrastructure\Persistence\AfterCommitQueue;
+use Nowo\ReportKitBundle\Infrastructure\Persistence\AfterCommitQueueResetListener;
+use Nowo\ReportKitBundle\Infrastructure\Persistence\DbalSubscriptionStore;
+use Nowo\ReportKitBundle\Tests\Fixtures\MemoryLogger;
+use Nowo\ReportKitBundle\Tests\Fixtures\Subscription\ConnectionRegistry;
+use Nowo\ReportKitBundle\Tests\Fixtures\Subscription\Schema;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use stdClass;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Event\FinishRequestEvent;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
+
+use function array_column;
+
+/**
+ * Audit ZJM: after-commit work never runs inside the driver commit, only once the connection is back at nesting
+ * level 0; a failed driver commit drops it; the boundary closes a connection left inside a transaction.
+ */
+final class AfterCommitLevelZeroTest extends TestCase
+{
+    private AfterCommitQueue $queue;
+
+    private MemoryLogger $logger;
+
+    private Connection $connection;
+
+    protected function setUp(): void
+    {
+        $this->logger     = new MemoryLogger();
+        $this->queue      = new AfterCommitQueue($this->logger);
+        $this->connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], (new Configuration())->setMiddlewares([new AfterCommitMiddleware($this->queue)]));
+        Schema::create($this->connection);
+    }
+
+    public function testTheCommitOnlyMakesTheWorkReadyAndDrainRunsIt(): void
+    {
+        $native = new stdClass();
+        $ran    = $this->recorder();
+        $this->queue->hold($native, static function () use ($ran): void {
+            $ran[] = 'a';
+        });
+        $this->queue->committed($native);
+        self::assertSame([], $ran->getArrayCopy(), 'nothing runs inside the driver commit');
+        self::assertSame([0, 1], [$this->queue->heldCount(), $this->queue->readyCount()]);
+        $this->queue->drain();
+        self::assertSame(['a'], $ran->getArrayCopy());
+        self::assertSame(0, $this->queue->readyCount());
+    }
+
+    public function testDrainAlsoRunsWorkThatBecomesReadyMeanwhile(): void
+    {
+        $native = new stdClass();
+        $ran    = $this->recorder();
+        $queue  = $this->queue;
+        $queue->hold($native, static function () use ($ran, $queue, $native): void {
+            $ran[] = 'first';
+            $queue->hold($native, static function () use ($ran): void {
+                $ran[] = 'second';
+            });
+            $queue->committed($native);
+        });
+        $queue->committed($native);
+        $queue->drain();
+        self::assertSame(['first', 'second'], $ran->getArrayCopy());
+    }
+
+    public function testResetDropsReadyAndHeldWorkWithAWarning(): void
+    {
+        $this->queue->reset();
+        self::assertNotContains('warning', array_column($this->logger->records, 'level'), 'nothing to drop: no warning');
+        $one = new stdClass();
+        $two = new stdClass();
+        $ran = $this->recorder();
+        $this->queue->hold($one, static function () use ($ran): void {
+            $ran[] = 'ready';
+        });
+        $this->queue->committed($one);
+        $this->queue->hold($two, static function () use ($ran): void {
+            $ran[] = 'held';
+        });
+        $this->queue->reset();
+        $this->queue->drain();
+        self::assertSame([], $ran->getArrayCopy());
+        self::assertSame(2, $this->logger->records[0]['context']['count']);
+    }
+
+    public function testADriverCommitFailureDropsTheHeldWorkAndRethrows(): void
+    {
+        $native  = new stdClass();
+        $failure = new RuntimeException('deferred constraint');
+        $driver  = $this->createMock(DriverConnection::class);
+        $driver->method('getNativeConnection')->willReturn($native);
+        $driver->expects(self::once())->method('commit')->willThrowException($failure);
+        $connection = new AfterCommitConnection($driver, $this->queue);
+        $ran        = $this->recorder();
+        $this->queue->hold($native, static function () use ($ran): void {
+            $ran[] = 'phantom';
+        });
+        try {
+            $connection->commit();
+            self::fail('the commit failure is rethrown');
+        } catch (RuntimeException $caught) {
+            self::assertSame($failure, $caught);
+        }
+        self::assertSame([0, 0], [$this->queue->heldCount(), $this->queue->readyCount()]);
+        $this->queue->committed($native);
+        $this->queue->drain();
+        self::assertSame([], $ran->getArrayCopy(), 'a later commit never announces the failed transaction');
+    }
+
+    public function testADriverCommitFailureWithoutANativeConnectionIsRethrown(): void
+    {
+        $driver = $this->createStub(DriverConnection::class);
+        $driver->method('getNativeConnection')->willReturn('not an object');
+        $driver->method('commit')->willThrowException(new RuntimeException('lost'));
+        $this->expectExceptionMessage('lost');
+        (new AfterCommitConnection($driver, $this->queue))->commit();
+    }
+
+    public function testTheStoreRunsJoinedWorkAtLevelZeroOnly(): void
+    {
+        $store = new DbalSubscriptionStore(new ConnectionRegistry($this->connection), $this->queue);
+        $seen  = $this->recorder();
+        $this->connection->beginTransaction();
+        $store->transactional(static fn (): string => 'alice', function (string $owner) use ($seen): void {
+            // A host listener that writes in its own transaction (the ZJM failure mode).
+            $this->connection->transactional(static function (Connection $c) use ($owner): void {
+                $c->insert('nowo_report_owner_lock', ['owner_type' => 'zjm', 'owner_id' => $owner, 'version' => 1]);
+            });
+            $seen[] = [$owner, $this->connection->getTransactionNestingLevel()];
+        });
+        $this->connection->commit();
+        self::assertSame([], $seen->getArrayCopy(), 'ready, not run inside the driver commit');
+        self::assertSame(1, $this->queue->readyCount());
+
+        $store->transactional(static fn (): string => 'bob', static function () use ($seen): void {
+            $seen[] = ['bob', 0];
+        });
+        self::assertSame([['alice', 0], ['bob', 0]], $seen->getArrayCopy(), 'the next unit drains first, at level 0');
+        self::assertSame(0, $this->connection->getTransactionNestingLevel());
+        self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM nowo_report_owner_lock WHERE owner_type = 'zjm'"));
+    }
+
+    public function testTheStoreDrainsOnExitWhenTheUnitHasNoAfterCommitWork(): void
+    {
+        $store = new DbalSubscriptionStore(new ConnectionRegistry($this->connection), $this->queue);
+        $ran   = $this->recorder();
+        $this->connection->beginTransaction();
+        $store->transactional(static fn (): int => 1, static function () use ($ran): void {
+            $ran[] = 'held';
+        });
+        // Inside the host transaction: nothing drains, the joined unit keeps the work held.
+        $store->transactional(static fn (): int => 2);
+        self::assertSame([], $ran->getArrayCopy());
+        $this->connection->commit();
+        $store->transactional(static fn (): int => 3);
+        self::assertSame(['held'], $ran->getArrayCopy());
+    }
+
+    public function testTheBoundaryClosesAConnectionLeftInsideATransaction(): void
+    {
+        $listener = new AfterCommitQueueResetListener($this->queue, new ConnectionRegistry($this->connection), 'default', $this->logger);
+        $this->connection->beginTransaction();
+        $this->connection->beginTransaction();
+        $native = $this->connection->getNativeConnection();
+        self::assertIsObject($native);
+        $ran = $this->recorder();
+        $this->queue->hold($native, static function () use ($ran): void {
+            $ran[] = 'never committed';
+        });
+        $listener->onBoundary();
+        self::assertSame(0, $this->connection->getTransactionNestingLevel());
+        self::assertFalse($this->connection->isTransactionActive());
+        self::assertSame([], $ran->getArrayCopy());
+        self::assertStringContainsString('still at transaction nesting level', $this->logger->records[0]['message']);
+        self::assertSame(2, $this->logger->records[0]['context']['level']);
+        self::assertSame(0, $this->queue->heldCount());
+        self::assertSame(1, (int) $this->connection->fetchOne('SELECT 1'), 'the next unit gets a fresh connection');
+    }
+
+    public function testTheBoundaryDrainsAtLevelZeroWithoutClosing(): void
+    {
+        $listener = new AfterCommitQueueResetListener($this->queue, new ConnectionRegistry($this->connection, Schema::manager($this->connection)), 'default', $this->logger);
+        $native   = new stdClass();
+        $ran      = $this->recorder();
+        $this->queue->hold($native, static function () use ($ran): void {
+            $ran[] = 'ready';
+        });
+        $this->queue->committed($native);
+        $this->connection->fetchOne('SELECT 1');
+        $listener->onFinishRequest(new FinishRequestEvent($this->kernel(), new Request(), HttpKernelInterface::SUB_REQUEST));
+        self::assertSame([], $ran->getArrayCopy(), 'a sub-request is no boundary');
+        $listener->onFinishRequest(new FinishRequestEvent($this->kernel(), new Request(), HttpKernelInterface::MAIN_REQUEST));
+        self::assertSame(['ready'], $ran->getArrayCopy());
+        self::assertTrue($this->connection->isConnected(), 'level 0: the connection is kept');
+        self::assertCount(0, $this->logger->records);
+    }
+
+    public function testTheBoundaryWithoutARegistryOrAnUnknownNameOnlyDrains(): void
+    {
+        $native = new stdClass();
+        $ran    = $this->recorder();
+        foreach ([new AfterCommitQueueResetListener($this->queue), new AfterCommitQueueResetListener($this->queue, new ConnectionRegistry($this->connection), 'other', $this->logger), new AfterCommitQueueResetListener($this->queue, $this->foreignRegistry())] as $listener) {
+            $this->queue->hold($native, static function () use ($ran): void {
+                $ran[] = 'ready';
+            });
+            $this->queue->committed($native);
+            $listener->onBoundary();
+        }
+        self::assertSame(['ready', 'ready', 'ready'], $ran->getArrayCopy());
+        self::assertCount(0, $this->logger->records);
+    }
+
+    /**
+     * A registry whose `default` manager and connection are no Doctrine ORM / DBAL objects.
+     */
+    private function foreignRegistry(): ManagerRegistry
+    {
+        $registry = $this->createStub(ManagerRegistry::class);
+        $registry->method('getManagerNames')->willReturn(['default' => 'manager.default']);
+        $registry->method('getConnectionNames')->willReturn(['default' => 'connection.default']);
+        $registry->method('getManager')->willReturn($this->createStub(ObjectManager::class));
+        $registry->method('getConnection')->willReturn(new stdClass());
+
+        return $registry;
+    }
+
+    /**
+     * @return ArrayObject<int, mixed>
+     */
+    private function recorder(): ArrayObject
+    {
+        /** @var ArrayObject<int, mixed> $recorder */
+        $recorder = new ArrayObject();
+
+        return $recorder;
+    }
+
+    private function kernel(): HttpKernelInterface
+    {
+        return $this->createStub(HttpKernelInterface::class);
+    }
+}

@@ -2,7 +2,7 @@
 
 ## Table of contents
 
-- [Unreleased (to 0.4.0)](#unreleased-to-040)
+- [Unreleased (to 0.5.0)](#unreleased-to-050)
 - [To 0.4.1](#to-041)
 - [To 0.4.0](#to-040)
   - [Twig namespace `@NowoReportKitBundle` (REQ-TWIG-002)](#twig-namespace-noworeportkitbundle-req-twig-002)
@@ -12,7 +12,22 @@
 - [To 0.2.0](#to-020)
 - [To 0.1.0](#to-010)
 
-## Unreleased (to 0.4.0)
+## Unreleased (to 0.5.0)
+
+From **0.4.1**:
+
+```bash
+composer update nowo-tech/report-kit-bundle --with-dependencies
+```
+
+- **`doctrine/dbal` ^4.0 is required** (0.4.x allowed `^3.9`). A host still on DBAL 3 stays on 0.4.x until it moves
+  to DBAL 4.
+- Events of a write that joined your transaction (`ReportSubscriptionChangedEvent`, `ScheduledReport*Event`) no
+  longer fire inside your `commit()`: they fire at the bundle's next call on that connection or at the end of the
+  request / command / message at the latest. A listener may now write in its own `transactional()`. Code that read
+  those events right after `commit()` in the same request must move that read to after the request boundary.
+- A connection still inside a transaction at the end of a request / command / message is now closed with a warning
+  (worker mode); commit or roll back your transactions before the request ends.
 
 ## To 0.4.1
 
