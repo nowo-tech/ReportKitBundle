@@ -494,7 +494,7 @@ final class NowoReportKitExtension extends Extension implements PrependExtension
      */
     private function registerSubscriptions(ContainerBuilder $container, array $config): void
     {
-        /** @var array{entity_manager: string, table_prefix: string} $doctrine */
+        /** @var array{entity_manager: string, table_prefix: string, close_open_transaction_at_boundary: bool} $doctrine */
         $doctrine  = $config['doctrine'];
         $logger    = new Reference('logger', ContainerInterface::IGNORE_ON_INVALID_REFERENCE);
         $clock     = new Reference(ClockInterface::class);
@@ -503,16 +503,17 @@ final class NowoReportKitExtension extends Extension implements PrependExtension
         $messenger = interface_exists(MessageBusInterface::class);
 
         $container->register(AfterCommitQueue::class, AfterCommitQueue::class)
-            ->setArguments([$logger])
-            ->addTag('kernel.reset', ['method' => 'reset']);
+            ->setArguments([$logger]);
         $reset = $container->register(AfterCommitQueueResetListener::class, AfterCommitQueueResetListener::class)
-            ->setArguments([new Reference(AfterCommitQueue::class)])
+            ->setArguments([new Reference(AfterCommitQueue::class), new Reference('doctrine'), $doctrine['entity_manager'], $logger, $doctrine['close_open_transaction_at_boundary']])
+            ->addTag('kernel.reset', ['method' => 'reset'])
             ->addTag('kernel.event_listener', ['event' => 'kernel.finish_request', 'method' => 'onFinishRequest', 'priority' => -1024])
             ->addTag('kernel.event_listener', ['event' => 'kernel.terminate', 'method' => 'onBoundary', 'priority' => -1024])
             ->addTag('kernel.event_listener', ['event' => 'console.terminate', 'method' => 'onBoundary', 'priority' => -1024]);
         foreach (['Symfony\Component\Messenger\Event\WorkerMessageHandledEvent', 'Symfony\Component\Messenger\Event\WorkerMessageFailedEvent'] as $event) {
             $reset->addTag('kernel.event_listener', ['event' => $event, 'method' => 'onBoundary', 'priority' => -1024]);
         }
+        $container->setAlias('nowo_report_kit.after_commit', AfterCommitQueueResetListener::class)->setPublic(true);
         $container->register(AfterCommitMiddleware::class, AfterCommitMiddleware::class)
             ->setArguments([new Reference(AfterCommitQueue::class)])
             ->addTag('doctrine.middleware');

@@ -35,7 +35,14 @@ S1 and S2 have no write path of their own (rendering and pages only; the rate-li
   when the store opened the transaction; inside a host transaction nothing is replayed.
 - **Joining a host transaction:** a call made while the host holds a transaction on the same connection joins it
   (nested level). Its events wait for the host's outermost commit (DBAL middleware `AfterCommitMiddleware`) and are
-  dropped on rollback; held work never survives a request / message boundary (worker mode).
+  dropped on rollback or when that driver commit fails; held work never survives a request / message boundary (worker
+  mode). Since 0.5.0 (audit ZJM) they never run inside the driver commit, where DBAL still reports nesting level 1: the
+  commit only marks them ready, and they run once the connection is back at level 0, at the bundle's next unit of
+  work on that connection or at the request / command / message boundary at the latest. A listener may therefore
+  write in its own `transactional()`.
+- At the boundary, the bundle's connection still inside a transaction is logged as a warning and its queue waits for
+  a later boundary; with `doctrine.close_open_transaction_at_boundary: true` it is closed instead (worker mode), so
+  the next request starts at level 0. Delivery is in commit order and never re-entrant (audit ZJM N1).
 - Events (`ReportSubscriptionChangedEvent`, `ScheduledReport{Sent,Paused,Failed}Event`) are dispatched **after the
   commit**, never inside the unit.
 - No HTTP call, mail or file I/O under a row lock: the report is built and rendered before the `sending` mark, the

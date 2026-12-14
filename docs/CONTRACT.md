@@ -112,7 +112,7 @@ Q-O6 covers async large exports).
 | GitHub | `nowo-tech/ReportKitBundle`, public, MIT; the owner creates it and registers it on Packagist after S0 is on `main` |
 | Namespace / class | `Nowo\ReportKitBundle` / `NowoReportKitBundle`; config root `nowo_report_kit`; Twig namespace and translation domain `NowoReportKitBundle` |
 | PHP / Symfony | `>=8.2 <8.7`; `^7.4 \|\| ^8.0`; demo Symfony 8.1 + FrankenPHP worker + MySQL + Mailpit |
-| Runtime deps | `symfony/{http-foundation,http-kernel,routing,config,dependency-injection,event-dispatcher,security-core,translation,uid,clock,rate-limiter}`, `doctrine/dbal ^3.9 \|\| ^4`, `doctrine/orm ^3.3` (mapping only), `psr/log`, `twig/twig`, `nowo-tech/ui-kit-bundle`, `nowo-tech/form-kit-bundle`, `nowo-tech/brand-contracts ^1.1` |
+| Runtime deps | `symfony/{http-foundation,http-kernel,routing,config,dependency-injection,event-dispatcher,security-core,translation,uid,clock,rate-limiter}`, `doctrine/dbal ^4.0`, `doctrine/orm ^3.3` (mapping only), `psr/log`, `twig/twig`, `nowo-tech/ui-kit-bundle`, `nowo-tech/form-kit-bundle`, `nowo-tech/brand-contracts ^1.1` |
 | Format engines | `dompdf/dompdf ^3.1` (PDF) and `openspout/openspout` (XLSX, Beacon runs 5.13): **suggested**, enabled per format; the container refuses `formats.pdf.enabled: true` without Dompdf (Q-O3) |
 | Suggest | `symfony/messenger` + `symfony/scheduler` (scheduled runs), `symfony/mailer` + `nowo-tech/mail-kit-bundle`, `nowo-tech/controller-kit-bundle` (CSV streaming, Q-O4), `nowo-tech/notify-kit-bundle`, `nowo-tech/user-kit-bundle`, `nowo-tech/audit-kit-bundle`, `nowo-tech/api-token-bundle` |
 | First tag | 1.0.0 after S6, the REQ audit (100 %) and the SEC-004 audit |
@@ -367,6 +367,30 @@ Limiter storage is the host's `cache.rate_limiter` pool; nothing in process memo
 | `ScheduledReportFailedEvent` | `subscriptionId`, `slotAt`, `errorCode`, `consecutiveFailures` | After commit |
 
 No event carries report content, extra parameter values or e-mail addresses.
+
+**Delivery of events (audit ZJM).** A write made outside a transaction announces its events when the call returns.
+A write that joined your transaction on the same connection holds them until your outermost commit; a rollback, a
+rollback to a savepoint that contains the write or a failed commit drops them. They never run inside your `commit()`: they run once the connection is back at
+transaction nesting level 0, in order (first committed, first delivered), at the first of
+
+- the bundle's next call on that connection at level 0;
+- the end of the main request (`kernel.finish_request`), `kernel.terminate`, `console.terminate`, or Messenger's
+  `WorkerMessageHandledEvent` / `WorkerMessageFailedEvent` (so for a Messenger handler they arrive after the message
+  is acknowledged);
+- your own call to `AfterCommitQueueResetListener->drain()` (service `nowo_report_kit.after_commit`), which runs them
+  now when the connection is at level 0 and returns `false` otherwise: inside a transaction, or when after-commit work
+  calls it while the queue drains (the outer drain runs the rest). Long-running daemons and loops without one of those
+  boundaries call it after their commit.
+
+Held events live in memory only: they are lost when the process ends before that point (`exit()`, a fatal error,
+SIGKILL, an out-of-memory kill). A listener that must never miss a change reads the bundle's tables instead (or
+writes an outbox row in the same transaction).
+
+If the connection is still inside a transaction at a boundary, a warning is logged and the queue waits for a later
+boundary. Set `doctrine.close_open_transaction_at_boundary: true` to close the connection there instead (the open
+transaction is rolled back and its events dropped): meant for FrankenPHP worker-mode hosts that never keep a
+transaction open across a request; leave it off when tests wrap the kernel in a transaction, a `kernel.terminate`
+listener commits, or a console application or a Messenger worker runs inside a transaction.
 
 ### 6.6 Audit
 
