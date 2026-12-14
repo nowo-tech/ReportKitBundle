@@ -25,8 +25,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   request / command / message boundary at the latest.
 - A failed driver commit (a PostgreSQL deferred constraint, a lost connection) now drops the held after-commit work
   before the failure is rethrown; it was kept and announced with the next transaction of the connection.
-- Worker mode: the boundary listener closes the bundle's connection (with a warning) when it is still inside a
-  transaction at the end of a request, command or message, so the next one starts at nesting level 0.
+- The bundle's connection still inside a transaction at the end of a request, command or message is logged as a
+  warning; its after-commit work waits for a later boundary (audit ZJM-2 / N2).
+- `AfterCommitQueue::drain()` is no longer re-entrant: a listener that calls back into the bundle while events are
+  delivered no longer delivers the rest first; events arrive in commit order (audit ZJM N1).
+
+### Added
+
+- `doctrine.close_open_transaction_at_boundary` (default `false`): close the bundle's connection, rolling its
+  transaction back, when it is still inside a transaction at a request / command / message boundary (FrankenPHP
+  worker mode).
+- Service `nowo_report_kit.after_commit` (`AfterCommitQueueResetListener::drain()`): delivers committed events now
+  when the connection is at nesting level 0, for daemons without a request / console / Messenger boundary.
 
 ### Changed
 

@@ -40,8 +40,9 @@ S1 and S2 have no write path of their own (rendering and pages only; the rate-li
   commit only marks them ready, and they run once the connection is back at level 0, at the bundle's next unit of
   work on that connection or at the request / command / message boundary at the latest. A listener may therefore
   write in its own `transactional()`.
-- At the boundary, the bundle's connection still inside a transaction (a host that never committed) is logged as a
-  warning and closed, so the next request in worker mode starts at level 0.
+- At the boundary, the bundle's connection still inside a transaction is logged as a warning and its queue waits for
+  a later boundary; with `doctrine.close_open_transaction_at_boundary: true` it is closed instead (worker mode), so
+  the next request starts at level 0. Delivery is in commit order and never re-entrant (audit ZJM N1).
 - Events (`ReportSubscriptionChangedEvent`, `ScheduledReport{Sent,Paused,Failed}Event`) are dispatched **after the
   commit**, never inside the unit.
 - No HTTP call, mail or file I/O under a row lock: the report is built and rendered before the `sending` mark, the

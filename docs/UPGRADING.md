@@ -26,8 +26,11 @@ composer update nowo-tech/report-kit-bundle --with-dependencies
   longer fire inside your `commit()`: they fire at the bundle's next call on that connection or at the end of the
   request / command / message at the latest. A listener may now write in its own `transactional()`. Code that read
   those events right after `commit()` in the same request must move that read to after the request boundary.
-- A connection still inside a transaction at the end of a request / command / message is now closed with a warning
-  (worker mode); commit or roll back your transactions before the request ends.
+- A connection still inside a transaction at the end of a request / command / message is reported with a warning;
+  worker-mode hosts that never keep a transaction open across a request may set
+  `doctrine.close_open_transaction_at_boundary: true` to close it there. See the delivery model in
+  [USAGE.md](USAGE.md) (events can be lost on `exit()`, a fatal error or a killed process; daemons call
+  `nowo_report_kit.after_commit`'s `drain()`).
 
 ## To 0.4.1
 

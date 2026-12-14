@@ -17,7 +17,7 @@ final class ConfigurationTest extends TestCase
         $config = $this->process([]);
 
         self::assertFalse($config['enabled']);
-        self::assertSame(['entity_manager' => 'default', 'table_prefix' => 'nowo_', 'auto_mapping' => true, 'mapping' => 'xml'], $config['doctrine']);
+        self::assertSame(['entity_manager' => 'default', 'table_prefix' => 'nowo_', 'auto_mapping' => true, 'close_open_transaction_at_boundary' => false, 'mapping' => 'xml'], $config['doctrine']);
         self::assertSame(['type' => 'user', 'class' => null, 'id_field' => 'id', 'resolver' => null, 'directory' => null], $config['owner']);
         self::assertSame(['order' => [], 'disabled' => []], $config['types']);
         self::assertSame(['resolver' => null, 'access_checker' => null], $config['scope']);

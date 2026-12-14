@@ -20,7 +20,7 @@ resolver, exporter, download responder).
 ```yaml
 nowo_report_kit:
     enabled: false
-    doctrine: { entity_manager: default, table_prefix: 'nowo_', auto_mapping: true, mapping: xml }
+    doctrine: { entity_manager: default, table_prefix: 'nowo_', auto_mapping: true, close_open_transaction_at_boundary: false, mapping: xml }
     owner: { type: user, class: null, id_field: id, resolver: null, directory: null }
     types: { order: [], disabled: [] }            # menu order; keys of tagged types to hide
     scope: { resolver: null, access_checker: null }
@@ -99,6 +99,7 @@ With `web_ui.enabled: true` the container refuses to build without UiKit, FormKi
 | `owner.directory` | `null` | your `OwnerDirectoryInterface`; null = the Doctrine directory of `owner.class` |
 | `doctrine.entity_manager` | `default` | the entity manager (or DBAL connection) whose connection holds the tables; its mapping gets the bundle's when `auto_mapping` |
 | `doctrine.table_prefix` / `mapping` / `auto_mapping` | `nowo_` / `xml` / `true` | table and index name prefix; XML (plain domain classes) or the attribute twins; `false` = DDD host registers the XML itself |
+| `doctrine.close_open_transaction_at_boundary` | `false` | the bundle's connection still inside a transaction at the end of a request / command / message: `false` logs a warning and leaves it (tests wrapping the kernel in a transaction, a commit in `kernel.terminate`); `true` closes it, rolling the transaction back (FrankenPHP worker-mode hosts that never span a request with a transaction) |
 | `schedule.enabled` | `false` | the master switch of the runs (`schedulesEnabled()`): off = nothing is claimed; on = also the Scheduler schedule `nowo_report_kit` when `symfony/scheduler` is installed (needs `dragonmantank/cron-expression`) |
 | `schedule.cron` | `5 * * * *` | when the schedule enqueues `DispatchDueReportsMessage`; retention runs every night at 03:17 |
 | `schedule.default_timezone` | `UTC` | the time zone when the directory has none |

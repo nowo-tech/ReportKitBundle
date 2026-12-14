@@ -7,6 +7,7 @@ namespace Nowo\ReportKitBundle\Tests\Integration\Database;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\Persistence\ManagerRegistry;
 use Nowo\ReportKitBundle\Application\Run\DueReportsDispatcher;
 use Nowo\ReportKitBundle\Application\Run\RunResult;
 use Nowo\ReportKitBundle\Application\Run\ScheduledReportRunner;
@@ -23,6 +24,7 @@ use Nowo\ReportKitBundle\Contract\RunStatus;
 use Nowo\ReportKitBundle\Contract\Schedule;
 use Nowo\ReportKitBundle\Contract\SubscriptionsInterface;
 use Nowo\ReportKitBundle\Contract\SubscriptionView;
+use Nowo\ReportKitBundle\Infrastructure\Persistence\AfterCommitQueue;
 use Nowo\ReportKitBundle\Infrastructure\Persistence\AfterCommitQueueResetListener;
 use Nowo\ReportKitBundle\Tests\Fixtures\FlushSpy;
 use Nowo\ReportKitBundle\Tests\Fixtures\RecordingListener;
@@ -246,16 +248,40 @@ abstract class SubscriptionFunctionalTestCase extends KernelTestCase
     }
 
     /**
-     * Audit ZJM-2: a connection still inside a transaction at the end of the request is closed (worker mode), so the
-     * next request starts at level 0 and nothing of the open transaction is kept.
+     * Audit ZJM-2 / N2, default: a connection still inside a transaction at the end of the request is only reported;
+     * the host's transaction (a test wrapping the kernel, a commit in `kernel.terminate`) keeps working and its events
+     * run at the boundary after its commit.
      */
-    public function testTheBoundaryClosesAConnectionLeftInsideATransaction(): void
+    public function testTheBoundaryLeavesAnOpenTransactionAloneByDefault(): void
     {
         $connection = $this->connection();
         $listener   = $this->service(RecordingListener::class);
         $connection->beginTransaction();
         $this->subscribe('alice');
         $this->boundary()->onBoundary();
+        self::assertSame(1, $connection->getTransactionNestingLevel(), 'not closed');
+        self::assertSame([], $listener->events);
+        self::assertFalse($this->boundary()->drain(), 'nothing runs inside the transaction');
+        $connection->commit();
+        $this->boundary()->onBoundary();
+        self::assertCount(1, $listener->events, 'the host commit after the first boundary is announced');
+        self::assertSame(1, (int) $connection->fetchOne('SELECT COUNT(*) FROM ' . $this->host()->tablePrefix() . 'report_subscription WHERE owner_id = ?', ['alice']));
+    }
+
+    /**
+     * Audit ZJM-2 / N2, `doctrine.close_open_transaction_at_boundary: true` (worker mode): the connection is closed, so
+     * the next request starts at level 0 and nothing of the open transaction is kept.
+     */
+    public function testTheBoundaryClosesAnOpenTransactionWhenConfigured(): void
+    {
+        $connection = $this->connection();
+        $listener   = $this->service(RecordingListener::class);
+        $registry   = $this->service('doctrine');
+        self::assertInstanceOf(ManagerRegistry::class, $registry);
+        $boundary = new AfterCommitQueueResetListener($this->service(AfterCommitQueue::class), $registry, $this->host()->kind === Host::DDD ? 'ddd' : 'default', null, true);
+        $connection->beginTransaction();
+        $this->subscribe('alice');
+        $boundary->onBoundary();
         self::assertSame(0, $connection->getTransactionNestingLevel());
         self::assertSame([], $listener->events, 'never committed: dropped');
         self::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM ' . $this->host()->tablePrefix() . 'report_subscription WHERE owner_id = ?', ['alice']));
