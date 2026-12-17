@@ -1,8 +1,8 @@
 # Code inventory — 100% traceability
 
-**Specs**: [`spec.md`](spec.md) (S0) and [`../002-s1-model-renderers/spec.md`](../002-s1-model-renderers/spec.md) (S1)
+**Specs**: [`spec.md`](spec.md) (S0), [`../002-s1-model-renderers/spec.md`](../002-s1-model-renderers/spec.md) (S1) and [`../003-s2-s3-access-subscriptions-runs/spec.md`](../003-s2-s3-access-subscriptions-runs/spec.md) (S2 / S3)
 **Package**: `nowo-tech/report-kit-bundle`
-**Last audited**: 2026-12-13 (0.4.1; S2/S3 files map to docs/CONTRACT.md until their own specs exist)
+**Last audited**: 2026-12-17 (0.5.0; every file maps to a requirement of specs 001, 002 or 003)
 
 Scope: every file under `src/`. Audit command: `find src -type f | wc -l` → **170**.
 
@@ -74,110 +74,110 @@ Scope: every file under `src/`. Audit command: `find src -type f | wc -l` → **
 | `src/Resources/translations/NowoReportKitBundle.nl.yaml` | FR-I18N-001, FR-I18N-002 |
 | `src/Resources/translations/NowoReportKitBundle.pt.yaml` | FR-I18N-001, FR-I18N-002 |
 | `src/Resources/views/pdf/report.html.twig` | FR-RENDER-PDF |
-| `src/Application/Access/UnconfiguredReportAccessChecker.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Application/Identity/RandomIdGenerator.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Application/Owner/PropertyOwnerResolver.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Application/Rendering/PdfSectionView.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Application/ReportBuilder.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Application/Run/DispatchPass.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Application/Run/DueReportsDispatcher.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Application/Run/MailHandOverFailure.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Application/Run/PruneReport.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Application/Run/ReportLinksInterface.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Application/Run/RunResult.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Application/Run/RunRetention.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Application/Run/ScheduledReportRunner.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Application/Scope/NoContextScopeResolver.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Application/Subscription/SubscriptionMapper.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Application/Subscription/Subscriptions.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Contract/ContextChoice.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Contract/Event/ReportAccessCheckEvent.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Contract/Event/ReportExportedEvent.php` | Events (docs/USAGE.md) |
-| `src/Contract/Event/ReportKitEvents.php` | Events (docs/USAGE.md) |
-| `src/Contract/Event/ReportSubscriptionChangedEvent.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Contract/Event/ScheduledReportFailedEvent.php` | Events (docs/USAGE.md) |
-| `src/Contract/Event/ScheduledReportPausedEvent.php` | Events (docs/USAGE.md) |
-| `src/Contract/Event/ScheduledReportSentEvent.php` | Events (docs/USAGE.md) |
-| `src/Contract/Exception/ReportAccessDeniedException.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Contract/Exception/ReportKitConflictException.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Contract/Exception/SubscriptionChangedException.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Contract/Exception/SubscriptionLimitException.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Contract/Exception/UnknownReportTypeException.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Contract/Frequency.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Contract/MailAttachment.php` | S3 mail hand-over (docs/CONTRACT.md section 6.3) |
-| `src/Contract/Message/DispatchDueReportsMessage.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Contract/Message/PruneReportRunsMessage.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Contract/Message/RunScheduledReportMessage.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Contract/OwnerDirectoryInterface.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Contract/OwnerResolverInterface.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Contract/PauseReason.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Contract/PreparedReport.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Contract/ReportAccessCheckerInterface.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Contract/ReportBuilderInterface.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Contract/ReportKitAccessCheckerInterface.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Contract/ReportMailerInterface.php` | S3 mail hand-over (docs/CONTRACT.md section 6.3) |
-| `src/Contract/ReportScopeResolverInterface.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Contract/RunStatus.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Contract/Schedule.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Contract/ScheduledReportMail.php` | S3 mail hand-over (docs/CONTRACT.md section 6.3) |
-| `src/Contract/SubscriptionId.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Contract/SubscriptionView.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Contract/SubscriptionsInterface.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Contract/TranslationDomain.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/DependencyInjection/Compiler/TwigNamespacePass.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/DependencyInjection/Compiler/WebUiRequirementsPass.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Domain/IdGeneratorInterface.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Domain/ReportRun.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Domain/Subscription.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Domain/SubscriptionOwnerLock.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Domain/SubscriptionStoreInterface.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Infrastructure/Cache/PermissionCheckerWarmer.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Infrastructure/Collation/ReportKitExactKeyColumns.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Infrastructure/Console/DispatchDueCommand.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Infrastructure/Console/ForgetOwnerCommand.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Infrastructure/Console/PruneRunsCommand.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Infrastructure/Doctrine/Entity/ReportRunRecord.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Infrastructure/Doctrine/Entity/SubscriptionOwnerLockRecord.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Infrastructure/Doctrine/Entity/SubscriptionRecord.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Infrastructure/Doctrine/ReportKitMetadataListener.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Infrastructure/Http/ReportKitConflictListener.php` | S2/S3 (docs/CONTRACT.md, FR-EXPORT-001) |
-| `src/Infrastructure/Identity/UuidV7IdGenerator.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Infrastructure/Mail/DisabledReportMailer.php` | S3 mail hand-over (docs/CONTRACT.md section 6.3) |
-| `src/Infrastructure/Mail/SymfonyReportMailer.php` | S3 mail hand-over (docs/CONTRACT.md section 6.3) |
-| `src/Infrastructure/Messenger/DispatchDueReportsHandler.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Infrastructure/Messenger/PruneReportRunsHandler.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Infrastructure/Messenger/RunScheduledReportHandler.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Infrastructure/Owner/DoctrineOwnerDirectory.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Infrastructure/Persistence/AfterCommitConnection.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Infrastructure/Persistence/AfterCommitMiddleware.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Infrastructure/Persistence/AfterCommitQueue.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Infrastructure/Persistence/AfterCommitQueueResetListener.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Infrastructure/Persistence/DbalSubscriptionStore.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Infrastructure/Scheduler/ReportKitScheduleProvider.php` | S3 scheduled runs (docs/CONTRACT.md section 6, docs/CONCURRENCY.md) |
-| `src/Infrastructure/Security/AllowAllReportKitAccessChecker.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Infrastructure/Security/ConfigurableReportKitAccessChecker.php` | S2 access and owner (docs/CONTRACT.md, docs/SECURITY.md) |
-| `src/Presentation/Form/ReportFilterType.php` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Presentation/Form/ScheduleType.php` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Presentation/Http/GuestViewer.php` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Presentation/Http/ReportController.php` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Presentation/Http/ReportKitGuard.php` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Presentation/Http/ReportRateLimiter.php` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Presentation/Http/SubscriptionController.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Presentation/Http/SubscriptionRows.php` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Presentation/Http/Viewer.php` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Presentation/Routing/ReportRouteLoader.php` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Presentation/Routing/RouterReportLinks.php` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Presentation/View/ScreenSections.php` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Resources/config/doctrine/ReportRun.orm.xml` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Resources/config/doctrine/Subscription.orm.xml` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Resources/config/doctrine/SubscriptionOwnerLock.orm.xml` | S3 subscriptions and persistence (docs/CONTRACT.md, FR-DB-001) |
-| `src/Resources/views/email/scheduled_report.html.twig` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Resources/views/email/scheduled_report.txt.twig` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Resources/views/web/_dialog_form.html.twig` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Resources/views/web/_sections.html.twig` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Resources/views/web/form.html.twig` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Resources/views/web/index.html.twig` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
-| `src/Resources/views/web/show.html.twig` | S2 pages (docs/USAGE.md, FR-HTTP-001) |
+| `src/Application/Access/UnconfiguredReportAccessChecker.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Application/Identity/RandomIdGenerator.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Application/Owner/PropertyOwnerResolver.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Application/Rendering/PdfSectionView.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Application/ReportBuilder.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Application/Run/DispatchPass.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Application/Run/DueReportsDispatcher.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Application/Run/MailHandOverFailure.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Application/Run/PruneReport.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Application/Run/ReportLinksInterface.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Application/Run/RunResult.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Application/Run/RunRetention.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Application/Run/ScheduledReportRunner.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Application/Scope/NoContextScopeResolver.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Application/Subscription/SubscriptionMapper.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Application/Subscription/Subscriptions.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Contract/ContextChoice.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Contract/Event/ReportAccessCheckEvent.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/Event/ReportExportedEvent.php` | FR-EVENT-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/Event/ReportKitEvents.php` | FR-EVENT-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/Event/ReportSubscriptionChangedEvent.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Contract/Event/ScheduledReportFailedEvent.php` | FR-EVENT-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/Event/ScheduledReportPausedEvent.php` | FR-EVENT-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/Event/ScheduledReportSentEvent.php` | FR-EVENT-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/Exception/ReportAccessDeniedException.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/Exception/ReportKitConflictException.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Contract/Exception/SubscriptionChangedException.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Contract/Exception/SubscriptionLimitException.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Contract/Exception/UnknownReportTypeException.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Contract/Frequency.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Contract/MailAttachment.php` | FR-MAIL-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/Message/DispatchDueReportsMessage.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/Message/PruneReportRunsMessage.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/Message/RunScheduledReportMessage.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/OwnerDirectoryInterface.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/OwnerResolverInterface.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/PauseReason.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Contract/PreparedReport.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Contract/ReportAccessCheckerInterface.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/ReportBuilderInterface.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Contract/ReportKitAccessCheckerInterface.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/ReportMailerInterface.php` | FR-MAIL-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/ReportScopeResolverInterface.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/RunStatus.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Contract/Schedule.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Contract/ScheduledReportMail.php` | FR-MAIL-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Contract/SubscriptionId.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Contract/SubscriptionView.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Contract/SubscriptionsInterface.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Contract/TranslationDomain.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/DependencyInjection/Compiler/TwigNamespacePass.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/DependencyInjection/Compiler/WebUiRequirementsPass.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Domain/IdGeneratorInterface.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Domain/ReportRun.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Domain/Subscription.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Domain/SubscriptionOwnerLock.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Domain/SubscriptionStoreInterface.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Infrastructure/Cache/PermissionCheckerWarmer.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Infrastructure/Collation/ReportKitExactKeyColumns.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Infrastructure/Console/DispatchDueCommand.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Infrastructure/Console/ForgetOwnerCommand.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Infrastructure/Console/PruneRunsCommand.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Infrastructure/Doctrine/Entity/ReportRunRecord.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Infrastructure/Doctrine/Entity/SubscriptionOwnerLockRecord.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Infrastructure/Doctrine/Entity/SubscriptionRecord.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Infrastructure/Doctrine/ReportKitMetadataListener.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Infrastructure/Http/ReportKitConflictListener.php` | FR-BUILD-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-EXPORT-001 |
+| `src/Infrastructure/Identity/UuidV7IdGenerator.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Infrastructure/Mail/DisabledReportMailer.php` | FR-MAIL-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Infrastructure/Mail/SymfonyReportMailer.php` | FR-MAIL-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Infrastructure/Messenger/DispatchDueReportsHandler.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Infrastructure/Messenger/PruneReportRunsHandler.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Infrastructure/Messenger/RunScheduledReportHandler.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Infrastructure/Owner/DoctrineOwnerDirectory.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Infrastructure/Persistence/AfterCommitConnection.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Infrastructure/Persistence/AfterCommitMiddleware.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Infrastructure/Persistence/AfterCommitQueue.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Infrastructure/Persistence/AfterCommitQueueResetListener.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Infrastructure/Persistence/DbalSubscriptionStore.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Infrastructure/Scheduler/ReportKitScheduleProvider.php` | FR-RUN-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Infrastructure/Security/AllowAllReportKitAccessChecker.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Infrastructure/Security/ConfigurableReportKitAccessChecker.php` | FR-ACCESS-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)) |
+| `src/Presentation/Form/ReportFilterType.php` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Presentation/Form/ScheduleType.php` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Presentation/Http/GuestViewer.php` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Presentation/Http/ReportController.php` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Presentation/Http/ReportKitGuard.php` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Presentation/Http/ReportRateLimiter.php` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Presentation/Http/SubscriptionController.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Presentation/Http/SubscriptionRows.php` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Presentation/Http/Viewer.php` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Presentation/Routing/ReportRouteLoader.php` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Presentation/Routing/RouterReportLinks.php` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Presentation/View/ScreenSections.php` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Resources/config/doctrine/ReportRun.orm.xml` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Resources/config/doctrine/Subscription.orm.xml` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Resources/config/doctrine/SubscriptionOwnerLock.orm.xml` | FR-SUB-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-DB-001 |
+| `src/Resources/views/email/scheduled_report.html.twig` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Resources/views/email/scheduled_report.txt.twig` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Resources/views/web/_dialog_form.html.twig` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Resources/views/web/_sections.html.twig` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Resources/views/web/form.html.twig` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Resources/views/web/index.html.twig` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
+| `src/Resources/views/web/show.html.twig` | FR-UI-001 ([003](../003-s2-s3-access-subscriptions-runs/spec.md)), FR-HTTP-001 |
 
 | Total production sources | 170 |
 | --- | --- |

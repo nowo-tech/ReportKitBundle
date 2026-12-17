@@ -2,9 +2,11 @@
 
 **Feature Branch**: `001-baseline`
 **Created**: 2026-11-12
-**Status**: Baseline (S0 scaffold)
+**Status**: Baseline (S0 scaffold, kept as the root of the series; implemented through 0.5.0)
 **Input**: Contract 221-C ([`docs/CONTRACT.md`](../../docs/CONTRACT.md)), owner-approved 2026-11-12 with every Q-O
 answered as recommended.
+
+Series: S1 model and renderers in [`../002-s1-model-renderers/spec.md`](../002-s1-model-renderers/spec.md); S2 pages, S3 subscriptions, runs and mail in [`../003-s2-s3-access-subscriptions-runs/spec.md`](../003-s2-s3-access-subscriptions-runs/spec.md).
 
 Related: [`docs/SPEC-DRIVEN-DEVELOPMENT.md`](../../docs/SPEC-DRIVEN-DEVELOPMENT.md),
 [`docs/CONFIGURATION.md`](../../docs/CONFIGURATION.md), [`docs/ROADMAP.md`](../../docs/ROADMAP.md),
@@ -12,10 +14,10 @@ Related: [`docs/SPEC-DRIVEN-DEVELOPMENT.md`](../../docs/SPEC-DRIVEN-DEVELOPMENT.
 
 ## Summary
 
-S0 guarantees: the bundle registers in a standard Symfony host with zero configuration; the configuration root
+This file holds the S0 guarantees (they still hold; later slices add services behind `enabled: true`): the bundle registers in a standard Symfony host with zero configuration; the configuration root
 `nowo_report_kit` is strict (unknown keys and invalid values are refused with the path in the message) and already holds
-every key of the contract; `enabled` defaults to false; S0 registers no service, route, listener or table, whatever the
-configuration says; the container parameters `nowo_report_kit.enabled`, `nowo_report_kit.api_prefix`, `nowo_report_kit.table_prefix`
+every key of the contract; `enabled` defaults to false; with `enabled: false` the bundle registers no service, route, listener or table, whatever the
+configuration says (S1 to S3 register theirs only when `enabled: true`); the container parameters `nowo_report_kit.enabled`, `nowo_report_kit.api_prefix`, `nowo_report_kit.table_prefix`
 and `nowo_report_kit.config` exist.
 
 ## Requirements
