@@ -77,7 +77,6 @@ Every key of the contract is already accepted (strict tree): [docs/CONFIGURATION
 - [Installation](docs/INSTALLATION.md)
 - [Configuration](docs/CONFIGURATION.md)
 - [Usage](docs/USAGE.md) (incl. using it from a DDD / hexagonal application)
-- [Templates](docs/TEMPLATES.md)
 - [Contributing](docs/CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Changelog](docs/CHANGELOG.md)
@@ -91,6 +90,7 @@ Every key of the contract is already accepted (strict tree): [docs/CONFIGURATION
 
 ### Additional documentation
 
+- [Templates](docs/TEMPLATES.md)
 - [Design contract (221-C)](docs/CONTRACT.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [PSR evaluation (REQ-CS-007)](docs/PSR.md)
