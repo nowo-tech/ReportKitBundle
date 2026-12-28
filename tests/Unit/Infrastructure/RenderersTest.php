@@ -16,6 +16,7 @@ use Nowo\ReportKitBundle\Infrastructure\Rendering\CsvReportRenderer;
 use Nowo\ReportKitBundle\Infrastructure\Rendering\JsonReportRenderer;
 use Nowo\ReportKitBundle\Infrastructure\Rendering\XlsxReportRenderer;
 use Nowo\ReportKitBundle\Tests\Fixtures\Rendering;
+use Nowo\ReportKitBundle\Tests\Fixtures\RequiresOpenSpout;
 use Nowo\ReportKitBundle\Tests\Fixtures\SampleReports;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -49,6 +50,8 @@ use const PREG_SET_ORDER;
  */
 final class RenderersTest extends TestCase
 {
+    use RequiresOpenSpout;
+
     private const GOLDEN = __DIR__ . '/../../Fixtures/golden/';
 
     private string $tempBase;
@@ -83,6 +86,7 @@ final class RenderersTest extends TestCase
 
     public function testXlsxGoldenSheetsStringsNeverFormulas(): void
     {
+        self::requireOpenSpout();
         $renderer = new XlsxReportRenderer(Rendering::translator(), new RenderLimits(), new PrivateTempDirectory($this->tempBase));
         self::assertSame(ReportFormat::Xlsx, $renderer->format());
         $sheets = self::sheets($this->render($renderer, SampleReports::full()));
@@ -103,6 +107,7 @@ final class RenderersTest extends TestCase
 
     public function testXlsxRemovesItsDirectoryWhenTheBudgetRunsOut(): void
     {
+        self::requireOpenSpout();
         $clock  = new MockClock();
         $budget = new RenderBudget($clock, 1);
         $clock->sleep(2);

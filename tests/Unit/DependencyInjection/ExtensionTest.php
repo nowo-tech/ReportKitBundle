@@ -13,6 +13,7 @@ use Nowo\ReportKitBundle\Contract\ReportTypeInterface;
 use Nowo\ReportKitBundle\DependencyInjection\NowoReportKitExtension;
 use Nowo\ReportKitBundle\Infrastructure\Csv\BuiltInCsvCellGuard;
 use Nowo\ReportKitBundle\Infrastructure\Csv\ControllerKitCsvCellGuard;
+use Nowo\ReportKitBundle\Tests\Fixtures\RequiresOpenSpout;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -24,6 +25,8 @@ use function str_starts_with;
 
 final class ExtensionTest extends TestCase
 {
+    use RequiresOpenSpout;
+
     public function testDefaultsPublishTheParametersAndRegisterNoService(): void
     {
         $container = new ContainerBuilder();
@@ -51,6 +54,7 @@ final class ExtensionTest extends TestCase
 
     public function testEnabledRegistersEveryInstalledFormat(): void
     {
+        self::requireOpenSpout();
         $container = new ContainerBuilder();
         (new NowoReportKitExtension())->load([['enabled' => true, 'formats' => ['json' => ['enabled' => true]]]], $container);
 

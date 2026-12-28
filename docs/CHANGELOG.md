@@ -17,6 +17,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- CI and docs: XLSX/ODS export needs PHP 8.3+ with a patched `openspout/openspout` (>= 4.33.1 on PHP 8.3, >= 5.16.1 on
+  PHP 8.4+). Every release that allows PHP 8.2 (4.28.x) is affected by GHSA-84qc-g7hh-cwgg, so the PHP 8.2 CI cell runs
+  without OpenSpout and the XLSX tests skip themselves there. The bundle itself still installs on PHP 8.2 (CSV, JSON,
+  PDF).
+
 ## [0.5.0] - 2026-12-14
 
 ### Fixed

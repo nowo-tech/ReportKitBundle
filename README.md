@@ -43,6 +43,7 @@ GDPR, bridges and the API.
 - **Renderers**: PDF (closed Dompdf: no remote, no JavaScript, no PHP, private chroot), XLSX (OpenSpout streaming), CSV
   (UTF-8 BOM, formula-injection guard), JSON, and server-side SVG charts with light / dark variants. Dompdf and
   OpenSpout are suggested: a format is on only when its engine is installed (Q-O3).
+  XLSX needs PHP 8.3+ with a patched OpenSpout (GHSA-84qc-g7hh-cwgg: >= 4.33.1, or >= 5.16.1 on PHP 8.4+); on PHP 8.2 use CSV, JSON or PDF.
 - **Generic PDF runner** `PdfDocumentRendererInterface` for any template (invoices, receipts, mandates).
 - **Pages** on UiKit + FormKit: report list, report page (filter form, Export menu; *Schedule by e-mail* dialog in S3),
   export routes with per-person rate limits, host SPIs for the contexts a person may report on and the permission per

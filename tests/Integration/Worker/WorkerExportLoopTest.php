@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Nowo\ReportKitBundle\Tests\Integration\Worker;
 
 use Nowo\ReportKitBundle\Tests\Fixtures\OrdersReportType;
+use Nowo\ReportKitBundle\Tests\Fixtures\RequiresOpenSpout;
 use Nowo\ReportKitBundle\Tests\Integration\Kernel\KernelTestCase;
 use Nowo\ReportKitBundle\Tests\Unit\Infrastructure\RenderersTest;
 use Psr\Container\ContainerInterface;
@@ -37,12 +38,15 @@ use const STDERR;
  */
 final class WorkerExportLoopTest extends KernelTestCase
 {
+    use RequiresOpenSpout;
+
     private const EXPORTS = 500;
 
     private const FORMATS = ['pdf', 'xlsx', 'csv'];
 
     public function testFiveHundredAlternatingExportsLeaveNothingBehind(): void
     {
+        self::requireOpenSpout();
         $temp = sys_get_temp_dir() . '/nowo-report-kit-worker-temp';
         (new Filesystem())->mkdir($temp);
         $kernel = $this->bootKernel(['enabled' => true, 'temp_dir' => $temp], services: static function (ContainerConfigurator $c): void {

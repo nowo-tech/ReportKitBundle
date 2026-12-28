@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Nowo\ReportKitBundle\Tests\Unit\DependencyInjection;
 
 use Nowo\ReportKitBundle\DependencyInjection\NowoReportKitExtension;
+use Nowo\ReportKitBundle\Tests\Fixtures\RequiresOpenSpout;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -15,6 +16,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  */
 final class FormatEnginesTest extends TestCase
 {
+    use RequiresOpenSpout;
+
     #[DataProvider('engines')]
     public function testAFormatForcedOnWithoutItsEngineRefusesToBuild(string $format, string $class): void
     {
@@ -27,6 +30,9 @@ final class FormatEnginesTest extends TestCase
     #[DataProvider('engines')]
     public function testAFormatForcedOnWithItsEngineIsOn(string $format): void
     {
+        if ($format === 'xlsx') {
+            self::requireOpenSpout();
+        }
         $container = new ContainerBuilder();
         (new NowoReportKitExtension())->load([['enabled' => true, 'formats' => [$format => ['enabled' => true]]]], $container);
 

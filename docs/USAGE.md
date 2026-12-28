@@ -22,6 +22,9 @@
    composer require dompdf/dompdf openspout/openspout   # PDF and XLSX; CSV needs nothing
    ```
 
+   XLSX needs PHP 8.3+ with a patched OpenSpout (GHSA-84qc-g7hh-cwgg: every release that allows PHP 8.2 is affected); on PHP 8.2
+   leave `openspout/openspout` out and use CSV, JSON or PDF.
+
    ```yaml
    nowo_report_kit:
        enabled: true

@@ -12,6 +12,7 @@ use Nowo\ReportKitBundle\Tests\Fixtures\Ddd\HostSettingsProvider;
 use Nowo\ReportKitBundle\Tests\Fixtures\Ddd\LedgerAccess;
 use Nowo\ReportKitBundle\Tests\Fixtures\Ddd\PlainReportType;
 use Nowo\ReportKitBundle\Tests\Fixtures\OrdersReportType;
+use Nowo\ReportKitBundle\Tests\Fixtures\RequiresOpenSpout;
 use Nowo\ReportKitBundle\Tests\Integration\Kernel\KernelTestCase;
 use Smalot\PdfParser\Parser;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -32,8 +33,11 @@ use const JSON_THROW_ON_ERROR;
  */
 final class HostKindsTest extends KernelTestCase
 {
+    use RequiresOpenSpout;
+
     public function testStandardHost(): void
     {
+        self::requireOpenSpout();
         $kernel = $this->bootKernel(['enabled' => true, 'filename_prefix' => 'acme'], services: static function (ContainerConfigurator $c): void {
             $c->services()->set(OrdersReportType::class)->autowire()->autoconfigure();
         });
