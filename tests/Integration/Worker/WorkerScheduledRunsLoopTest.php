@@ -15,6 +15,7 @@ use Nowo\ReportKitBundle\Contract\RunStatus;
 use Nowo\ReportKitBundle\Contract\Schedule;
 use Nowo\ReportKitBundle\Contract\SubscriptionsInterface;
 use Nowo\ReportKitBundle\Infrastructure\Messenger\RunScheduledReportHandler;
+use Nowo\ReportKitBundle\Tests\Fixtures\RequiresOpenSpout;
 use Nowo\ReportKitBundle\Tests\Fixtures\Standard\User;
 use Nowo\ReportKitBundle\Tests\Fixtures\Subscription\RecordingMailer;
 use Nowo\ReportKitBundle\Tests\Integration\Kernel\Host;
@@ -38,10 +39,13 @@ use function sys_get_temp_dir;
  */
 final class WorkerScheduledRunsLoopTest extends KernelTestCase
 {
+    use RequiresOpenSpout;
+
     private const RUNS = 200;
 
     public function testTwoHundredRunsWithFailuresLeaveNothingBehind(): void
     {
+        self::requireOpenSpout();
         $temp = sys_get_temp_dir() . '/nowo-report-kit-worker-runs-temp';
         (new Filesystem())->mkdir($temp);
         $host   = Host::standard();

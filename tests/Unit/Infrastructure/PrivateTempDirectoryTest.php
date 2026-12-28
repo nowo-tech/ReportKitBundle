@@ -11,6 +11,7 @@ use Nowo\ReportKitBundle\Contract\RenderedFile;
 use Nowo\ReportKitBundle\Infrastructure\Filesystem\PrivateTempDirectory;
 use Nowo\ReportKitBundle\Infrastructure\Rendering\XlsxReportRenderer;
 use Nowo\ReportKitBundle\Tests\Fixtures\Rendering;
+use Nowo\ReportKitBundle\Tests\Fixtures\RequiresOpenSpout;
 use Nowo\ReportKitBundle\Tests\Fixtures\SampleReports;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -42,6 +43,8 @@ use function sys_get_temp_dir;
  */
 final class PrivateTempDirectoryTest extends TestCase
 {
+    use RequiresOpenSpout;
+
     private string $base;
 
     protected function setUp(): void
@@ -230,6 +233,7 @@ final class PrivateTempDirectoryTest extends TestCase
 
     public function testTheDirectoryIsRemovedWhenTheRenderThrows(): void
     {
+        self::requireOpenSpout();
         $clock  = new MockClock();
         $budget = new RenderBudget($clock, 1);
         $clock->sleep(2);

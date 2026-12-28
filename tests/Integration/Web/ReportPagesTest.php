@@ -8,6 +8,7 @@ use Nowo\ReportKitBundle\Contract\Event\ReportAccessCheckEvent;
 use Nowo\ReportKitBundle\Contract\Event\ReportExportedEvent;
 use Nowo\ReportKitBundle\Contract\Event\ReportKitEvents;
 use Nowo\ReportKitBundle\Contract\ReportFormat;
+use Nowo\ReportKitBundle\Tests\Fixtures\RequiresOpenSpout;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -17,6 +18,8 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
  */
 final class ReportPagesTest extends WebKernelTestCase
 {
+    use RequiresOpenSpout;
+
     public function testListShowsOnlyTheTypesTheViewerMayOpen(): void
     {
         $kernel = $this->bootTeam();
@@ -36,6 +39,7 @@ final class ReportPagesTest extends WebKernelTestCase
 
     public function testANewUserWithoutContextsSeesNoContextTypeZyM1(): void
     {
+        self::requireOpenSpout();
         $kernel = $this->bootTeam();
 
         [$status, $headers, $html] = $this->get($kernel, '/reports', 'newbie');
@@ -59,6 +63,7 @@ final class ReportPagesTest extends WebKernelTestCase
 
     public function testAGrantOpensAZeroContextTypeExplicitlyZyM1(): void
     {
+        self::requireOpenSpout();
         $kernel     = $this->bootTeam();
         $dispatcher = $kernel->getContainer()->get('event_dispatcher');
         self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
@@ -96,6 +101,7 @@ final class ReportPagesTest extends WebKernelTestCase
 
     public function testReportPageRendersSectionsFiltersAndExports(): void
     {
+        self::requireOpenSpout();
         $kernel = $this->bootTeam();
 
         [$status, $headers, $html] = $this->get($kernel, '/reports/revenue?period=30&channel=shop&limit=5&gross=0&since=2026-11-01', 'alice');
@@ -139,6 +145,7 @@ final class ReportPagesTest extends WebKernelTestCase
 
     public function testExportsAreFilesOfTheViewersScopeOnly(): void
     {
+        self::requireOpenSpout();
         $kernel     = $this->bootTeam();
         $events     = [];
         $dispatcher = $kernel->getContainer()->get('event_dispatcher');

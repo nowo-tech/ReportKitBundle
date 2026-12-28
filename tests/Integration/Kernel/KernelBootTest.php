@@ -10,6 +10,7 @@ use Nowo\ReportKitBundle\Contract\ReportExporterInterface;
 use Nowo\ReportKitBundle\Contract\ReportFormat;
 use Nowo\ReportKitBundle\Contract\ReportSettingsProviderInterface;
 use Nowo\ReportKitBundle\Tests\Fixtures\Ddd\HostSettingsProvider;
+use Nowo\ReportKitBundle\Tests\Fixtures\RequiresOpenSpout;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\HttpKernel\CacheWarmer\CacheWarmerAggregate;
@@ -22,6 +23,8 @@ use function str_starts_with;
  */
 final class KernelBootTest extends KernelTestCase
 {
+    use RequiresOpenSpout;
+
     public function testTheBundleBootsWithZeroConfigurationAndIsDisabled(): void
     {
         $container = $this->bootKernel()->getContainer();
@@ -34,6 +37,7 @@ final class KernelBootTest extends KernelTestCase
 
     public function testEnablingTheBundleRegistersTheS1Services(): void
     {
+        self::requireOpenSpout();
         $container = $this->bootKernel(['enabled' => true, 'api' => ['prefix' => '/v-api']])->getContainer();
 
         self::assertTrue($container->getParameter('nowo_report_kit.enabled'));
@@ -52,6 +56,7 @@ final class KernelBootTest extends KernelTestCase
 
     public function testWithoutTwigThePdfTurnsOffOnAuto(): void
     {
+        self::requireOpenSpout();
         $container = $this->bootKernel(['enabled' => true], twig: false)->getContainer();
         $settings  = $container->get(ReportSettingsProviderInterface::class);
 
