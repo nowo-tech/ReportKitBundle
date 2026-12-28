@@ -163,7 +163,12 @@ final class RenderersTest extends TestCase
                     preg_match('/\bt="(\w+)"/', $match[1], $type);
                     if (($type[1] ?? '') === 'inlineStr') {
                         preg_match('/<t[^>]*>(.*?)<\/t>/s', $inner, $t);
-                        $cells[] = html_entity_decode($t[1] ?? '', ENT_QUOTES | ENT_XML1);
+                        // OOXML writes control characters as _xHHHH_ (openspout 5 does so for a carriage return).
+                        $cells[] = preg_replace_callback(
+                            '/_x([0-9A-Fa-f]{4})_/',
+                            static fn (array $m): string => mb_chr((int) hexdec($m[1]), 'UTF-8'),
+                            html_entity_decode($t[1] ?? '', ENT_QUOTES | ENT_XML1),
+                        );
                     } elseif (preg_match('/<v>(.*?)<\/v>/s', $inner, $v) === 1) {
                         $cells[] = str_contains($v[1], '.') ? (float) $v[1] : (int) $v[1];
                     } else {
