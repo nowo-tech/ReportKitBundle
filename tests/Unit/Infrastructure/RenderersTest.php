@@ -164,7 +164,7 @@ final class RenderersTest extends TestCase
                     if (($type[1] ?? '') === 'inlineStr') {
                         preg_match('/<t[^>]*>(.*?)<\/t>/s', $inner, $t);
                         // OOXML writes control characters as _xHHHH_ (openspout 5 does so for a carriage return).
-                        $cells[] = preg_replace_callback(
+                        $cells[] = (string) preg_replace_callback(
                             '/_x([0-9A-Fa-f]{4})_/',
                             static fn (array $m): string => mb_chr((int) hexdec($m[1]), 'UTF-8'),
                             html_entity_decode($t[1] ?? '', ENT_QUOTES | ENT_XML1),
