@@ -192,7 +192,7 @@ final readonly class ReportRequest    // what a type receives
         public string $locale, public string $timezone, public \DateTimeImmutable $now, public bool $scheduled,
         public ?string $contextLabel = null, public bool $contextFreeGrant = false,
     ) {}
-    /** UTC day window [from, to) for the period, plus the previous window and the day keys (Beacon's AbstractReportType::window()). */
+    /** UTC day window [from, to) for the period, plus the previous window and the day keys (the host's AbstractReportType::window()). */
     public function window(): ReportWindow;
 }
 
@@ -201,14 +201,14 @@ final readonly class ReportRequest    // what a type receives
 // unless allowsWithoutContext() or a ReportAccessCheckEvent grant opens it; that build has $contextFreeGrant = true.
 // $accessible === [] with $contextFreeGrant = false only means "the type takes no context" or "the host has no contexts".
 
-final readonly class Report          // Beacon's class, same shape, plus the brand context
+final readonly class Report          // the host's class, same shape, plus the brand context
 {
     /** @param list<ReportSection> $sections */
     public function __construct(public string $title, public string $filters, public \DateTimeImmutable $generatedAt, public array $sections, public string $filename,
         public ?string $summary = null, public array $badges = [], public ?string $link = null, public ?string $glance = null, public ?ContextRef $brandContext = null) {}
 }
 
-final readonly class ReportSection   // Beacon's class: keyValues(...) and table(...) factories, CHART_* and STYLE_* constants, scalar cells only
+final readonly class ReportSection   // the host's class: keyValues(...) and table(...) factories, CHART_* and STYLE_* constants, scalar cells only
 { /* unchanged API; adds a cap: rows ≤ limits.max_rows_per_section (default 50,000), otherwise truncatedAt is set */ }
 
 final readonly class SubscriptionView
