@@ -1,12 +1,12 @@
 > **Owner decision 2026-11-12:** extraction approved; every Q-O question below is answered with its
-> recommendation. The Q-B questions (Beacon) stay open: see [ROADMAP.md](ROADMAP.md#open-questions-for-beacon).
+> recommendation. The Q-B questions (the host application) stay open: see [ROADMAP.md](ROADMAP.md#open-questions-for-the-host-application).
 > This copy is the design contract of the bundle; the code follows it slice by slice (S0 = scaffold only).
 
-# Contract 221-C: reports and scheduled exports (ReportKitBundle). Contract v0.1 for symfony-beacon and the matrix apps
+# Contract 221-C: reports and scheduled exports (ReportKitBundle). Contract v0.1 for the host application and the matrix apps
 
-Status 2026-11-23: **v0.1 contract; implementation in progress (2026-11-23).** Owner Q-O and Beacon Q-B answered as recommended. Slices S1 and S2 released as `v0.1.0` and `v0.2.0`; S3 built (PR, not tagged); S4 to S6 not started. See [ROADMAP.md](ROADMAP.md).
+Status 2026-11-23: **v0.1 contract; implementation in progress (2026-11-23).** Owner Q-O and the host application Q-B answered as recommended. Slices S1 and S2 released as `v0.1.0` and `v0.2.0`; S3 built (PR, not tagged); S4 to S6 not started. See [ROADMAP.md](ROADMAP.md).
 The original status line was: design only, no code, no repository, no PR,
-no tag. The owner approved the extraction on 2026-11-11 (Beacon request
+no tag. The owner approved the extraction on 2026-11-11 (host application request
 `docs/ops/BUNDLES-REQUESTS/2026-11-11-reaudit-extraction-candidates.md`, item 8). Sibling contracts in this folder:
 `API-TOKEN-CONTRACT.md` (221-A) and `NOTIFY-KIT-CONTRACT.md` (221-B). Q-O11 and Q-O12 of 221-A (mapping rule, shared
 owner VO) also apply here.
@@ -15,10 +15,10 @@ Read for this contract (2026-11-11):
 
 | Package / source | Version read | What was read |
 | --- | --- | --- |
-| symfony-beacon (read-only) | `master` `c7414f65f` | `src/Analytics/Report/**` (`Report`, `ReportSection`, `ReportFormat`, `ReportTypeRegistry`, `Type/{ReportType,AbstractReportType}`, `ReportExporter`, `ReportFilterResolver`, `{Pdf,Xlsx,Csv}ReportRenderer`, `ReportChartSvg`, `Schedule/{ReportFrequency,ReportSchedule,ScheduledReportRunner}`), `Analytics/Entity/ReportSubscription.php`, `Repository/ReportSubscriptionRepository.php`, `Controller/{Report,ReportSubscription,AdminReportSubscription,IssueReport}Controller.php`, `MessageHandler/RunScheduledReportHandler.php`, `Command/DispatchDueReportsCommand.php`, `Identity/PersonalData/Erasure/ReportSubscriptionsEraser.php`, `Billing/{Invoice/InvoicePdf,Receipt/BillingDocumentPdf}.php`, `templates/{report/pdf,dashboard/reports/*,admin/report_subscriptions/*}.html.twig`, `config/packages/{messenger,rate_limiter}.yaml`, `Shared/Scheduler/MaintenanceSchedule.php` |
+| The host application (read-only) | `master` `c7414f65f` | `src/Analytics/Report/**` (`Report`, `ReportSection`, `ReportFormat`, `ReportTypeRegistry`, `Type/{ReportType,AbstractReportType}`, `ReportExporter`, `ReportFilterResolver`, `{Pdf,Xlsx,Csv}ReportRenderer`, `ReportChartSvg`, `Schedule/{ReportFrequency,ReportSchedule,ScheduledReportRunner}`), `Analytics/Entity/ReportSubscription.php`, `Repository/ReportSubscriptionRepository.php`, `Controller/{Report,ReportSubscription,AdminReportSubscription,IssueReport}Controller.php`, `MessageHandler/RunScheduledReportHandler.php`, `Command/DispatchDueReportsCommand.php`, `Identity/PersonalData/Erasure/ReportSubscriptionsEraser.php`, `Billing/{Invoice/InvoicePdf,Receipt/BillingDocumentPdf}.php`, `templates/{report/pdf,dashboard/reports/*,admin/report_subscriptions/*}.html.twig`, `config/packages/{messenger,rate_limiter}.yaml`, `Shared/Scheduler/MaintenanceSchedule.php` |
 | brand-contracts | v1.1.0 | `BrandProviderInterface`, `ScopedBrandProviderInterface` (`getBrandFor(BrandScope)`), `BrandAssetReaderInterface`, `BrandAssetDataUri`, `BrandColors` |
 | MailKitBundle | v1.6.0 | `Brand/BrandedEmailHelper`, `Readiness/OutboundMailReadinessInterface`, `Log/SentMailErasureInterface` |
-| ControllerKitBundle | as installed in Beacon | `Http/CsvStreamedResponse` (UTF-8 BOM, formula-injection guard) |
+| ControllerKitBundle | as installed in the host application | `Http/CsvStreamedResponse` (UTF-8 BOM, formula-injection guard) |
 | UserKitBundle | v1.14.1 | `PersonalData/*` |
 | UiKitBundle / FormKitBundle | v2.47.0 / installed | `ListPage`, `SettingsPage`, `_dialog`, filter profile |
 | Rules | 2026-11-11 | `BUNDLES_FIX_RULES.md` (bar 1–8, worker mode, LQ, API paths, new-bundle bar), `BUNDLES_FULL_SPECS_DETAILS.md` (`REQ-RUNTIME-001` timeouts, `REQ-ORM-*`, `REQ-UI-*`), app REQs `REQ-QA-019` (CSV formula injection), `REQ-MESSENGER-004/006/007/008/009`, `REQ-DATA-001…004`, `REQ-AUTH-011` in `OTHER_FULL_SPECS_DETAILS.md` |
@@ -27,14 +27,14 @@ Facts that shaped the design:
 
 1. **The generic part is a pipeline over a plain data model.** `Report` (title, filters line, sections, file name)
    and `ReportSection` (key figures with deltas and sparklines, tables, series, slices, styles) know nothing about
-   Beacon; the renderers (PDF 187, XLSX 97, CSV 48, SVG charts 153) only read them. ≈ 970 lines are generic; the
+   The host application; the renderers (PDF 187, XLSX 97, CSV 48, SVG charts 153) only read them. ≈ 970 lines are generic; the
    ten `Type/*Report.php` and the `*Queries.php` are the product and stay.
-2. `ReportType::build(User $user, SummaryFilters $filters)` ties every type to Beacon's user and filter classes. The
+2. `ReportType::build(User $user, SummaryFilters $filters)` ties every type to the host application's user and filter classes. The
    bundle needs a neutral request VO and a host SPI for "which contexts (projects) may this person report on".
 3. **Scheduled runs are built as the owner, at run time** (current access; FR-021) and re-check the area permission
    (audit ACC-REPORT-SCHED-AREA). An owner who is disabled, anonymised or lost access gets nothing and the
    subscription pauses. Mail goes to the owner only, in the owner's locale, with links from `DEFAULT_URI`.
-4. **Gaps found while reading** (the bundle fixes them, Beacon inherits the fixes):
+4. **Gaps found while reading** (the bundle fixes them, the host application inherits the fixes):
    - The due-run claim is `SELECT` then `flush()` without a lock or conditional update: two overlapping scheduler
      ticks can claim the same row and send twice.
    - The run handler records `failed` and rethrows for a Messenger retry, but the mail may already have been sent:
@@ -76,19 +76,19 @@ Facts that shaped the design:
 - [9. Messenger and scheduled work](#9-messenger-and-scheduled-work)
 - [10. Personal data (`REQ-DATA-001…004`)](#10-personal-data-req-data-001004)
 - [11. Worker-mode design (FrankenPHP, kernel reset false)](#11-worker-mode-design-frankenphp-kernel-reset-false)
-- [12. Beacon migration (how Beacon swaps its code)](#12-beacon-migration-how-beacon-swaps-its-code)
+- [12. The host application migration (how the host application swaps its code)](#12-the-host-application-migration-how-the-host-application-swaps-its-code)
   - [12.1 Data](#121-data)
   - [12.2 Code swap](#122-code-swap)
-  - [12.3 What Beacon deletes (line counts from `wc -l`, 2026-11-11)](#123-what-beacon-deletes-line-counts-from-wc--l-2026-11-11)
+  - [12.3 What the host application deletes (line counts from `wc -l`, 2026-11-11)](#123-what-the-host-application-deletes-line-counts-from-wc--l-2026-11-11)
 - [13. Milestones](#13-milestones)
 - [14. Test strategy (coverage gate ≥ 99 % PHP)](#14-test-strategy-coverage-gate--99--php)
 - [15. Questions](#15-questions)
   - [For the owner (Q-O)](#for-the-owner-q-o)
-  - [For Beacon (Q-B)](#for-beacon-q-b)
+  - [For the host application (Q-B)](#for-the-host-application-q-b)
 
 ## 1. Scope
 
-**In (generic, moves out of Beacon):**
+**In (generic, moves out of the host application):**
 
 - **Report model:** `Report`, `ReportSection` (key values with delta, tone and sparkline; tables with optional
   chart kind `series` / `slices` and presentation style `details` / `trace` / `comments` / `tags`; truncation note),
@@ -99,7 +99,7 @@ Facts that shaped the design:
   page numbers, running header), XLSX (OpenSpout streaming, one sheet per section, Excel-safe sheet names), CSV (one
   file, UTF-8 BOM, formula-injection guard, `REQ-QA-019`), JSON (for the optional API), and server-side SVG charts
   (stacked columns, sparklines, share bars) with light / dark variants.
-- **Generic PDF document runner** (`PdfDocumentRendererInterface`) that any host template can use (Beacon invoices,
+- **Generic PDF document runner** (`PdfDocumentRendererInterface`) that any host template can use (the host application invoices,
   receipts, SEPA mandates).
 - **On-screen pages:** report list (types the viewer may open, own subscriptions), report page (same sections as the
   files, filter form, Export menu, *Schedule by e-mail* dialog), on UiKit + FormKit.
@@ -112,7 +112,7 @@ Facts that shaped the design:
 - **Bridges:** brand-contracts (logo, colours, name per context), MailKit (branded mail, readiness), NotifyKit
   (221-B: "your report is paused"), AuditKit, ApiTokenBundle (optional public API auth).
 
-**Stays in Beacon (product-specific):** the ten report types (`ExecutiveSummaryReport`, `ProjectHealthReport`,
+**Stays in the host application (product-specific):** the ten report types (`ExecutiveSummaryReport`, `ProjectHealthReport`,
 `ErrorTrendsReport`, `ResolutionReport`, `ReleasesReport`, `PerformanceReport`, `UptimeReport`, `TasksReport`,
 `OperationsReport`, `WorkloadReport`), their query classes (`ReportQueries` 272, `TaskReportQueries` 290,
 `UptimeReportQueries` 120), `IssueReportFactory` (176) and `SummaryReportFactory` (242), `AnalyticsAreaAccess` (the
@@ -131,7 +131,7 @@ Q-O6 covers async large exports).
 | Namespace / class | `Nowo\ReportKitBundle` / `NowoReportKitBundle`; config root `nowo_report_kit`; Twig namespace and translation domain `NowoReportKitBundle` |
 | PHP / Symfony | `>=8.2 <8.7`; `^7.4 \|\| ^8.0`; demo Symfony 8.1 + FrankenPHP worker + MySQL + Mailpit |
 | Runtime deps | `symfony/{http-foundation,http-kernel,routing,config,dependency-injection,event-dispatcher,security-core,translation,uid,clock,rate-limiter}`, `doctrine/dbal ^4.0`, `doctrine/orm ^3.3` (mapping only), `psr/log`, `twig/twig`, `nowo-tech/ui-kit-bundle`, `nowo-tech/form-kit-bundle`, `nowo-tech/brand-contracts ^1.1` |
-| Format engines | `dompdf/dompdf ^3.1` (PDF) and `openspout/openspout` (XLSX, Beacon runs 5.13): **suggested**, enabled per format; the container refuses `formats.pdf.enabled: true` without Dompdf (Q-O3) |
+| Format engines | `dompdf/dompdf ^3.1` (PDF) and `openspout/openspout` (XLSX, the host application runs 5.13): **suggested**, enabled per format; the container refuses `formats.pdf.enabled: true` without Dompdf (Q-O3) |
 | Suggest | `symfony/messenger` + `symfony/scheduler` (scheduled runs), `symfony/mailer` + `nowo-tech/mail-kit-bundle`, `nowo-tech/controller-kit-bundle` (CSV streaming, Q-O4), `nowo-tech/notify-kit-bundle`, `nowo-tech/user-kit-bundle`, `nowo-tech/audit-kit-bundle`, `nowo-tech/api-token-bundle` |
 | First tag | 1.0.0 after S6, the REQ audit (100 %) and the SEC-004 audit |
 
@@ -260,7 +260,7 @@ interface SubscriptionsInterface
 
 | Interface | Signature | Default |
 | --- | --- | --- |
-| `ReportTypeInterface` (tagged `nowo_report_kit.type`) | `key()`, `labelKey()`, `descriptionKey()`, `icon()`, `parameters(): ParameterSchema`, `permission(): ?string`, `build(ReportRequest): Report` | None (the demo ships two example types). `AbstractReportType` gives Beacon's helpers: `window()`, `report()`, translated headers, `hours()` |
+| `ReportTypeInterface` (tagged `nowo_report_kit.type`) | `key()`, `labelKey()`, `descriptionKey()`, `icon()`, `parameters(): ParameterSchema`, `permission(): ?string`, `build(ReportRequest): Report` | None (the demo ships two example types). `AbstractReportType` gives the host application's helpers: `window()`, `report()`, translated headers, `hours()` |
 | `ReportScopeResolverInterface` | `accessibleContexts(OwnerRef $owner, object $user, string $type): list<ContextChoice{ref, label}>` | `NoContextScopeResolver`: types run without context (personal / instance-wide); a type with `contextRequired` is hidden. A real resolver that returns no context for a person refuses that person every type with `context: true` unless explicitly granted (§4.1) |
 | `ReportAccessCheckerInterface` | `allows(OwnerRef $owner, object $user, string $type, list<ContextRef> $contexts): list<ContextRef>` (the contexts that grant the type's permission) | When a type declares a permission and no checker is configured, the container does not build. Without permissions: `IS_AUTHENTICATED` only, except that `allowsWithoutContext()` is also asked for a permission-less context type when a real scope resolver returns no context (§4.1) |
 | `OwnerResolverInterface` / `OwnerDirectoryInterface` | `ownerOf(user)`, `userOf(OwnerRef)`; `email()`, `locale()`, `timezone()`, `isActive()`, `displayName()` | Doctrine resolver + UserKit adapter when installed (as 221-A / 221-B) |
@@ -281,7 +281,7 @@ on every owner-scoped read and erase.
 
 | Column | Type | Notes |
 | --- | --- | --- |
-| `id` | `string(36)` bin, PK | UUIDv7 (Beacon's existing `uuid` becomes the id in the migration) |
+| `id` | `string(36)` bin, PK | UUIDv7 (the host application's existing `uuid` becomes the id in the migration) |
 | `owner_type`, `owner_id` | `string(32)` bin, `string(128)` bin | `OwnerRef` |
 | `report_type` | `string(64)` ascii_bin | |
 | `parameters` | `json` | `{period_days, context: {type, id} \| null, extra: {...}}`, validated against the type schema on write **and** at run time |
@@ -323,13 +323,13 @@ mapping; additive 1.x changes in `UPGRADING.md`; the demo keeps its own migratio
 ### 6.1 Access
 
 - **Viewer path:** the scope resolver gives the contexts the viewer may report on; an unknown or unreadable context
-  in the query falls back to "all accessible" (Beacon FR-012), never to an error that reveals existence. The access
+  in the query falls back to "all accessible" (the host application FR-012), never to an error that reveals existence. The access
   checker narrows to the contexts that grant the type's permission; none → 403 (a type is listed only when allowed).
 - **Scheduled path:** built **as the owner at run time**, never with a stored token or the operator's rights. The
   owner must be active, the type must exist, the subscribed context (if any) must still be accessible and must grant
   the type's permission; otherwise the run is `paused` with the reason, and NotifyKit (if installed) tells the owner.
 - **Subscriptions:** looked up by id **and** owner (another person's id → 404); CSRF on every POST (FormKit
-  CSRF-only forms with a per-subscription token id, as Beacon); at most `subscriptions.max_per_owner` (10).
+  CSRF-only forms with a per-subscription token id, as the host application); at most `subscriptions.max_per_owner` (10).
 - **Operator page:** `admin_ui.security.access_roles` (default `['ROLE_ADMIN']`); shows owner display name, type,
   schedule, last run and status; pause / resume audited; **never** shows or sends report content.
 - Report types must run **bounded aggregate queries** over `ReportRequest::$accessible` only; the docs and the
@@ -342,7 +342,7 @@ mapping; additive 1.x changes in `UPGRADING.md`; the demo keeps its own migratio
   `%kernel.cache_dir%/nowo_report_kit/fonts` (read-only at runtime), A4 and Letter. All text goes through Twig
   autoescape; images only as data URIs from `BrandAssetDataUri` (no file or URL); SVG charts are generated from
   numbers and escaped labels only.
-- **Limits** (`REQ-RUNTIME-001`): PDF table rows ≤ 120 and cells ≤ 180 chars (Beacon's values; CSV / XLSX keep
+- **Limits** (`REQ-RUNTIME-001`): PDF table rows ≤ 120 and cells ≤ 180 chars (the host application's values; CSV / XLSX keep
   everything), `limits.max_rows_per_section` (50,000) for CSV / XLSX, a render time budget (`limits.render_seconds`,
   default 25 s, checked between sections and inside Dompdf at every page) and an HTML size guard before Dompdf (`limits.max_pdf_html_bytes`, 5 MB).
 - **CSV:** UTF-8 BOM; every text cell starting with `=`, `+`, `-`, `@`, tab or CR is prefixed with `'`
@@ -361,13 +361,13 @@ mapping; additive 1.x changes in `UPGRADING.md`; the demo keeps its own migratio
 - Attachments above `mail.max_attachment_bytes` (default 8 MB) are dropped and the mail carries the link only (the
   page needs a sign-in).
 - An unready mailer (`OutboundMailReadinessInterface` false) **skips** the run (`skipped`, `mail_not_ready`) and keeps
-  the schedule, instead of pausing every subscription (Beacon change, Q-O9).
+  the schedule, instead of pausing every subscription (the host application change, Q-O9).
 
 ### 6.4 Rate limits
 
 | Limit | Default | Where |
 | --- | --- | --- |
-| Exports per user | 20 / 10 minutes (`limits.exports`, Beacon's `report_export`) | Export routes and the API |
+| Exports per user | 20 / 10 minutes (`limits.exports`, the host application's `report_export`) | Export routes and the API |
 | Screen renders per user | 60 / minute (`limits.views`) | Report page |
 | Subscriptions per owner | 10 (`subscriptions.max_per_owner`) | Create |
 | Due runs per tick | 200 (`schedule.batch`) | Claim |
@@ -430,7 +430,7 @@ nowo_report_kit:
         xlsx: { enabled: auto }                   # auto = OpenSpout installed
         pdf:  { enabled: auto, paper: A4, template: '@NowoReportKitBundle/pdf/report.html.twig' }
         json: { enabled: false }                  # API only
-    filename_prefix: 'report'                     # Beacon: 'beacon-report'
+    filename_prefix: 'report'                     # the host application may set its own
     brand: { resolver: null }
     limits:
         cache_pool: cache.rate_limiter
@@ -497,7 +497,7 @@ Subscriptions are not managed through the API in 1.0. No unversioned aliases (ne
   tables with `details` / `trace` / `comments` / `tags` styles); filter form (period, context, extras); Export menu
   (enabled formats); *Schedule by e-mail* dialog (`_remote_form_dialog`: frequency, weekday / month day, hour, time
   zone, extra formats).
-- **PDF template:** Beacon's `templates/report/pdf.html.twig` (256 lines) generalised: brand logo (data URI), name and
+- **PDF template:** the host application's `templates/report/pdf.html.twig` (256 lines) generalised: brand logo (data URI), name and
   accent colour from `Brand`, cards, charts, tables, running header from page 2, footer with brand · title and
   *page x of y*. Overridable block by block.
 - **Operator page:** keyset table, filter by type and status, pause / resume (CSRF, audited).
@@ -514,22 +514,22 @@ Subscriptions are not managed through the API in 1.0. No unversioned aliases (ne
 | `PruneReportRunsMessage` (cursor) | Deletes run rows older than `retention.run_days`, batches of 500 |
 
 - Scheduler jobs only enqueue (`REQ-MESSENGER-008`): recipe `nowo_report_kit.schedule` (disabled by default) or the
-  commands `nowo:report-kit:dispatch-due` / `nowo:report-kit:prune` for hosts with their own schedule (Beacon's
+  commands `nowo:report-kit:dispatch-due` / `nowo:report-kit:prune` for hosts with their own schedule (the host application's
   `MaintenanceSchedule` line `5 * * * * app:reports:dispatch-due`).
 - Mail goes through the host's platform mail transport (`REQ-MESSENGER-006`); run messages through its maintenance
-  transport (Beacon `async_maintenance`).
+  transport (the host application `async_maintenance`).
 - Handlers stop after `messenger.max_seconds` and re-dispatch the rest (`REQ-MESSENGER-007/009`); one PDF render is
   bounded by `limits.render_seconds` (S1: checked between sections and inside Dompdf at every page reflow and page
   render; the parsing before the first page is bounded by `limits.max_pdf_html_bytes`).
 - Without Messenger, `dispatch-due` runs the claimed rows synchronously (small installs; documented as not for
   production with many subscriptions).
-- Slot arithmetic is Beacon's `ReportSchedule::next()` extended with `hour` and `timezone` (computed in local time,
+- Slot arithmetic is the host application's `ReportSchedule::next()` extended with `hour` and `timezone` (computed in local time,
   stored in UTC; a skipped local hour runs at the next valid minute, a repeated hour runs once).
 
 ## 10. Personal data (`REQ-DATA-001…004`)
 
 - **Eraser** (`getKey(): 'report_kit'`, keyed by owner id, before the identity eraser, `REQ-DATA-002`): deletes the
-  owner's subscriptions and run rows (DBAL, inside the erasure transaction, no flush). Beacon's priority 70 is kept.
+  owner's subscriptions and run rows (DBAL, inside the erasure transaction, no flush). The host application's priority 70 is kept.
 - **Export provider** (`getSectionKey(): 'report_subscriptions'`): subscriptions (type, parameters with the context
   label, schedule, formats, status, dates) and the run history (slot, status, formats, size). Report content is
   never stored, so never exported.
@@ -540,7 +540,7 @@ Subscriptions are not managed through the API in 1.0. No unversioned aliases (ne
 
 - Services `final readonly` and stateless; the type registry is compiled into the container.
 - One Dompdf / OpenSpout instance **per call**, never kept on a service; temp files in a private per-call directory
-  deleted in `finally` (fixes Beacon's XLSX leak); no static caches; the font cache is built at warmup.
+  deleted in `finally` (fixes the host application's XLSX leak); no static caches; the font cache is built at warmup.
 - `LocaleSwitcher` and the translator locale are restored in `finally` (a scheduled run in German never leaves the
   worker in German for the next request).
 - No managed entities; DBAL transactions per call; reconnect-safe; claims carry a token so a crashed worker's claim
@@ -552,11 +552,11 @@ Subscriptions are not managed through the API in 1.0. No unversioned aliases (ne
   10th run (no temp file and no locale left behind). Igor and `phpstan-frankenphp` clean; README states worker
   support (`REQ-DEMO-008`, `REQ-DOCS-017`).
 
-## 12. Beacon migration (how Beacon swaps its code)
+## 12. The host application migration (how the host application swaps its code)
 
 ### 12.1 Data
 
-One migration copies `report_subscription` into `nowo_report_subscription` (or Beacon's prefix, Q-B1):
+One migration copies `report_subscription` into `nowo_report_subscription` (or the host application's prefix, Q-B1):
 `uuid → id`, `owner → owner_type user + owner_id <user uuid>`, `project → parameters.context project:<id>`,
 `period_days → parameters.period_days`, `frequency / weekday / month_day` unchanged, `hour = 7`, `timezone = UTC`
 (no behaviour change; owners can change it later), `attach_xlsx → formats [pdf, xlsx] | [pdf]`, `enabled`,
@@ -567,25 +567,25 @@ owner is disabled, else `no_access` (best effort). The old table is dropped one 
 
 - **Report types:** the ten `Type/*Report.php` implement the bundle's `ReportTypeInterface` (extending its
   `AbstractReportType`): `build(User $user, SummaryFilters $filters)` → `build(ReportRequest $request)`;
-  `SummaryFilters` is rebuilt from `$request->parameters` and `$request->accessible` by a ~30-line Beacon adapter, so
+  `SummaryFilters` is rebuilt from `$request->parameters` and `$request->accessible` by a ~30-line the host application adapter, so
   the query classes do not change. Keys and translation keys unchanged.
-- **Scope and access:** Beacon implements `ReportScopeResolverInterface` with `AccessibleProjectsProvider` +
+- **Scope and access:** the host application implements `ReportScopeResolverInterface` with `AccessibleProjectsProvider` +
   `PermissionScope::projects(..., 'reports.view')` and `ReportAccessCheckerInterface` with `AnalyticsAreaAccess` +
   `PermissionCatalog::AREA_PERMISSIONS` (≈ 60 lines together, replacing `ReportFilterResolver` and the run-time
   check in `ScheduledReportRunner`).
-- **Brand:** the renderers' use of `SiteAppearanceProvider` is replaced by Beacon's brand-contracts provider
+- **Brand:** the renderers' use of `SiteAppearanceProvider` is replaced by the host application's brand-contracts provider
   (candidate #10 direction).
-- **Mail:** Beacon keeps its `scheduled_report` template (`EmailTemplateCatalog`) through `mail.template` until
+- **Mail:** the host application keeps its `scheduled_report` template (`EmailTemplateCatalog`) through `mail.template` until
   MailKit phase 2 (Q-B5).
 - **Billing PDFs:** `InvoicePdf` and `BillingDocumentPdf` call `PdfDocumentRendererInterface::render()` instead of
   their own Dompdf setup (phase 2, Q-B4).
 - **Issue report:** `IssueReportController` (65) keeps its route and uses the bundle's exporter.
-- **Routes:** Beacon keeps its URLs through `web_ui.path_prefix: /dashboard/reports` and
-  `admin_ui.path_prefix: /developer/report-subscriptions`; route names change (`nowo_report_kit_*`) and Beacon's
+- **Routes:** the host application keeps its URLs through `web_ui.path_prefix: /dashboard/reports` and
+  `admin_ui.path_prefix: /developer/report-subscriptions`; route names change (`nowo_report_kit_*`) and the host application's
   menus and tests are updated.
 - **Scheduler:** `app:reports:dispatch-due` → `nowo:report-kit:dispatch-due` in `MaintenanceSchedule`.
 
-### 12.3 What Beacon deletes (line counts from `wc -l`, 2026-11-11)
+### 12.3 What the host application deletes (line counts from `wc -l`, 2026-11-11)
 
 | Path | Lines |
 | --- | --- |
@@ -600,7 +600,7 @@ owner is disabled, else `no_access` (best effort). The old table is dropped one 
 | **Total** | **≈ 2,450** |
 | Phase 2 (Q-B4): Dompdf setup in `Billing/Invoice/InvoicePdf.php` and `Billing/Receipt/BillingDocumentPdf.php` | ≈ 30 |
 
-Beacon keeps (adapted): the ten types, `ReportQueries`, `TaskReportQueries`, `UptimeReportQueries`,
+The host application keeps (adapted): the ten types, `ReportQueries`, `TaskReportQueries`, `UptimeReportQueries`,
 `IssueReportFactory`, `SummaryReportFactory`, `AnalyticsAreaAccess`, the billing templates,
 `ReportSubscriptionDemoSeeder` (moved to the bundle API), plus ≈ 120 lines of adapters (scope, access,
 `SummaryFilters` bridge).
@@ -620,7 +620,7 @@ is audited in the batch before 1.0.0.
 | **S4** operator + GDPR | 0.4.0 | Operator page, AuditKit bridge, UserKit eraser + export, NotifyKit bridge, `forgetContext()` | Parity test, audit rows | Batched |
 | **S5** docs + i18n | 0.5.0 | Translations ×7, docs (USAGE, CONFIGURATION, UPGRADING, TEMPLATES, FRANKENPHP-WORKER-AUDIT, MIGRATION-FROM-BEACON), schema-check, reference DDL | Docs review | Batched |
 | **S6** public API + 1.0 | 0.6.0 → **1.0.0** | Optional `<prefix>/reports/v1` + OpenAPI (Q-O8), `bundle-req-audit` 100 %, SEC-004 batch audit S0–S6 | REQ audit 100 %, audits Pass, owner OK | **Immediate** for the API |
-| Beacon | after 1.0.0 | §12 (types adapter, scope / access, data copy, route prefixes), then phase 2 billing PDFs | Beacon's report e2e green on the bundle | Beacon's own |
+| The host application | after 1.0.0 | §12 (types adapter, scope / access, data copy, route prefixes), then phase 2 billing PDFs | The host application's report e2e green on the bundle | The host application's own |
 
 ## 14. Test strategy (coverage gate ≥ 99 % PHP)
 
@@ -631,7 +631,7 @@ is audited in the batch before 1.0.0.
   client spy), text extraction contains title, filters and page numbers; SVG charts valid XML with escaped labels.
 - **Access:** unknown context falls back to all accessible; a type without the permission is hidden and its routes
   answer 403; subscription of another owner → 404; CSRF missing → 403.
-- **Schedule:** Beacon's `ReportSchedule` cases plus hour / time zone and DST (spring forward, fall back); month days
+- **Schedule:** the host application's `ReportSchedule` cases plus hour / time zone and DST (spring forward, fall back); month days
   29–31 refused.
 - **Runs:** two concurrent claims → one run; Messenger retry after a pre-mail failure → one mail; retry after
   hand-over → no second mail; owner disabled / anonymised / lost access / type removed → paused with the reason and a
@@ -654,21 +654,21 @@ is audited in the batch before 1.0.0.
 | # | Question | Recommendation | If not |
 | --- | --- | --- | --- |
 | Q-O1 | A new bundle `nowo-tech/report-kit-bundle` (repo `ReportKitBundle`)? | **Yes.** No existing bundle owns reports; the PDF runner and charts are reusable by billing and other apps | Put the renderers in ControllerKit and the subscriptions in each app |
-| Q-O2 | Owner-only scheduled mail (Beacon's rule: built as the owner, sent to the owner), with no extra recipients in 1.0? | **Yes.** Extra recipients would get data the access check never saw for them; revisit with per-recipient builds if an app asks | Allow extra recipients who are users of the app (each gets a build as themselves) |
+| Q-O2 | Owner-only scheduled mail (the host application's rule: built as the owner, sent to the owner), with no extra recipients in 1.0? | **Yes.** Extra recipients would get data the access check never saw for them; revisit with per-recipient builds if an app asks | Allow extra recipients who are users of the app (each gets a build as themselves) |
 | Q-O3 | Dompdf and OpenSpout as **suggested** dependencies (a format is enabled only when its engine is installed), or hard requirements? | **Suggested.** CSV-only hosts stay light; the container refuses a format whose engine is missing | Require both (simpler docs, heavier installs) |
 | Q-O4 | CSV streaming: use ControllerKitBundle's `CsvStreamedResponse` (formula guard already tested) or embed a guard? | **ControllerKit when installed, built-in guard as fallback**, sharing one test table; fits the "standardise on own bundles" goal without a hard dependency | Hard dependency on ControllerKit |
-| Q-O5 | Scheduled hour and time zone per subscription (Beacon: 07:00 UTC fixed)? | **Yes**, default 07:00 in the owner's time zone; migrated Beacon rows keep 07:00 UTC | Keep a fixed instance hour (config) |
-| Q-O6 | Large exports: synchronous only in 1.0 (bounded by limits and rate limits), or an async "export ready" flow (Messenger + NotifyKit bell + signed download, Beacon's billing-export pattern)? | **Synchronous in 1.0**; async export in 1.1 with StorageKit for the file and NotifyKit for the notice | Async in 1.0 (adds storage and signed URLs to the first audit) |
-| Q-O7 | PDF always attached to scheduled mails, XLSX and CSV optional? | **Yes** (Beacon behaviour plus CSV) | Let the owner choose any subset, including link-only |
+| Q-O5 | Scheduled hour and time zone per subscription (the host application: 07:00 UTC fixed)? | **Yes**, default 07:00 in the owner's time zone; migrated the host application rows keep 07:00 UTC | Keep a fixed instance hour (config) |
+| Q-O6 | Large exports: synchronous only in 1.0 (bounded by limits and rate limits), or an async "export ready" flow (Messenger + NotifyKit bell + signed download, the host application's billing-export pattern)? | **Synchronous in 1.0**; async export in 1.1 with StorageKit for the file and NotifyKit for the notice | Async in 1.0 (adds storage and signed URLs to the first audit) |
+| Q-O7 | PDF always attached to scheduled mails, XLSX and CSV optional? | **Yes** (the host application behaviour plus CSV) | Let the owner choose any subset, including link-only |
 | Q-O8 | Public API `<prefix>/reports/v1` in 1.0 (off by default), authenticated by ApiTokenBundle module `reports`? | **Yes, in S6, off by default**: sms-bridge (usage per sender) and Core v2 integrations want JSON | Leave it for 1.x |
-| Q-O9 | Unready mailer: skip the run and keep the schedule (new), instead of pausing every subscription (Beacon)? | **Skip and keep**; pausing hundreds of subscriptions for a transient SMTP problem forces every owner to resume by hand | Keep Beacon's pause |
-| Q-O10 | Make the generic `PdfDocumentRendererInterface` (closed Dompdf for any template) public API of this bundle, so Beacon billing and other apps use one audited Dompdf setup? | **Yes**; it is ~60 lines and removes copies | Keep it internal to reports |
+| Q-O9 | Unready mailer: skip the run and keep the schedule (new), instead of pausing every subscription (the host application)? | **Skip and keep**; pausing hundreds of subscriptions for a transient SMTP problem forces every owner to resume by hand | Keep the host application's pause |
+| Q-O10 | Make the generic `PdfDocumentRendererInterface` (closed Dompdf for any template) public API of this bundle, so the host application billing and other apps use one audited Dompdf setup? | **Yes**; it is ~60 lines and removes copies | Keep it internal to reports |
 
-### For Beacon (Q-B)
+### For the host application (Q-B)
 
 | # | Question | Recommendation |
 | --- | --- | --- |
-| Q-B1 | Table and route names: bundle table defaults, Beacon URLs kept through `path_prefix`? | Yes; route names change to `nowo_report_kit_*` |
+| Q-B1 | Table and route names: bundle table defaults, the host application URLs kept through `path_prefix`? | Yes; route names change to `nowo_report_kit_*` |
 | Q-B2 | Owner id: user UUID (as 221-A / 221-B)? | Yes |
 | Q-B3 | Accept the behaviour changes: atomic claim + idempotent slot (no double mails), skip instead of pause when mail is not ready, auto-pause after 3 failures with a bell notice? | Yes; they close the gaps in "Facts" 4 |
 | Q-B4 | Billing PDFs on the bundle's `PdfDocumentRendererInterface` in phase 2? | Yes, after the report swap |

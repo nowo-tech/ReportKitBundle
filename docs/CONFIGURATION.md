@@ -29,7 +29,7 @@ nowo_report_kit:
         xlsx: { enabled: auto }                   # auto = OpenSpout installed
         pdf:  { enabled: auto, paper: A4, template: '@NowoReportKitBundle/pdf/report.html.twig' }   # paper: A4 | A3 | letter | legal
         json: { enabled: false }                  # API only
-    filename_prefix: 'report'                     # Beacon: 'beacon-report'
+    filename_prefix: 'report'                     # the host application may set its own
     temp_dir: null                                # parent of the private per-call render directories; null = system temp dir
     brand: { resolver: null, context_type: project }   # context_type: whose id is the brand scope; null = every type
     limits:

@@ -13,7 +13,7 @@ in the batch before 1.0.0.
 - [S1 notes (contract deviations)](#s1-notes-contract-deviations)
 - [S2 notes (contract deviations)](#s2-notes-contract-deviations)
 - [S3 notes (contract deviations)](#s3-notes-contract-deviations)
-- [Open questions for Beacon](#open-questions-for-beacon)
+- [Open questions for the host application](#open-questions-for-the-host-application)
 
 ## Slices
 
@@ -26,7 +26,7 @@ in the batch before 1.0.0.
 | **S4** operator + GDPR | 0.4.0 | Operator page, AuditKit bridge, UserKit eraser + export, NotifyKit bridge, `forgetContext()` | Batched | Not started |
 | **S5** docs + i18n | 0.5.0 | Translations ×7, docs (USAGE, CONFIGURATION, UPGRADING, TEMPLATES, FRANKENPHP-WORKER-AUDIT, MIGRATION-FROM-BEACON), schema-check, reference DDL | Batched | Not started |
 | **S6** public API + 1.0 | 0.6.0 → **1.0.0** | `<prefix>/reports/v1` + OpenAPI (off by default), `bundle-req-audit` 100 %, SEC-004 batch audit S0–S6 | **Immediate** for the API | Not started |
-| Beacon | after 1.0.0 | Types adapter, scope / access, data copy, route prefixes; then phase 2 billing PDFs | Beacon's own | Waiting for 1.0.0 (renderHtml for billing PDFs is already in 0.1.0) |
+| The host application | after 1.0.0 | Types adapter, scope / access, data copy, route prefixes; then phase 2 billing PDFs | The host application's own | Waiting for 1.0.0 (renderHtml for billing PDFs is already in 0.1.0) |
 
 ## Road to 1.0.0
 
@@ -49,8 +49,8 @@ What is left:
   I9 to I11 open for later slices and docs); appendix ZY (S2, 0.2.0). S3 needs its immediate audit; S4 to S6 are not built.
 - **Open Info items to carry:** ZG-I10 (document that a caller deadline should not exceed the request budget) and ZG-I11
   (sort share-bar slices by value) are docs notes.
-- **Owner decisions:** none open. Q-O1 to Q-O10 answered 2026-11-12; Beacon Q-B1 to Q-B5 answered as recommended.
-  Dompdf worker leak notice to Beacon is the coordinator's task, not a bundle decision.
+- **Owner decisions:** none open. Q-O1 to Q-O10 answered 2026-11-12; the host application Q-B1 to Q-B5 answered as recommended.
+  Dompdf worker leak notice to the host application is the coordinator's task, not a bundle decision.
 - **Final gate:** `bundle-req-audit` at 100 %, then the REQ-SEC-004 batch audit over S0 to S6, then `1.0.0`.
 
 Distance to 1.0.0: large (S3 built and waiting for its immediate audit, three slices not started).
@@ -65,7 +65,7 @@ Every owner question of the contract is answered with its recommendation:
 | Q-O2 | Scheduled mail to the owner only (built as the owner); no extra recipients in 1.0 |
 | Q-O3 | Dompdf and OpenSpout suggested; a format whose engine is missing refuses to build when forced on |
 | Q-O4 | CSV through ControllerKit's `CsvStreamedResponse` when installed, built-in guard as fallback (one test table) |
-| Q-O5 | Hour and time zone per subscription, default 07:00 in the owner's time zone; migrated Beacon rows keep 07:00 UTC |
+| Q-O5 | Hour and time zone per subscription, default 07:00 in the owner's time zone; migrated the host application rows keep 07:00 UTC |
 | Q-O6 | Synchronous exports in 1.0; async "export ready" flow in 1.1 (StorageKit + NotifyKit) |
 | Q-O7 | PDF always attached to scheduled mails, XLSX and CSV optional |
 | Q-O8 | Public API `<prefix>/reports/v1` in S6, off by default, authenticated by ApiTokenBundle module `reports` |
@@ -84,7 +84,7 @@ Additive changes to the contract text, accepted by the owner on 2026-11-22 and s
 | `ReportRequest::$contextLabel` | not listed | added (last, optional) | filters line and file name name the context by its label (`ContextChoice::label`, S2) |
 | `ReportParameters::$contextUnavailable` | not listed | added | audit ZE-I3: the effective scope is "all accessible" and the files say so |
 | `ReportParametersResolverInterface` | builder resolves parameters (§4.2) | separate port in S1 | the builder (`ReportBuilderInterface`) needs the scope resolver and access checker SPIs, which are S2 |
-| `PdfDocumentRendererInterface::renderHtml()`, `PdfOptions::$deadline` | not listed | added | ready host HTML (Beacon billing PDFs, Q-B4); the render deadline enforced inside Dompdf (audit ZG-M1) |
+| `PdfDocumentRendererInterface::renderHtml()`, `PdfOptions::$deadline` | not listed | added | ready host HTML (the host application billing PDFs, Q-B4); the render deadline enforced inside Dompdf (audit ZG-M1) |
 | `brand.context_type` | not listed | new key (default `project`) | brand scopes are ids only (audit ZG-L4) |
 | `ReportExporterInterface::formats()` | not listed | added | the Export menu (S2) and the API (S6) list the formats that are on right now |
 | `RenderedFile` | `{filename, contentType, stream\|path, size}` | `php://temp` stream only | no path for a caller to clean up (worker mode) |
@@ -130,7 +130,7 @@ Additive changes to the contract text, kept for review before 0.3.0:
 | `mail.mailer`, `mail.from`, `concurrency.*`, `conflict_response.*` | not listed | new keys | own mailer; sender of the default mailer; REQ-RUNTIME-003 replay and conflict answer (same keys as ApiTokenBundle) |
 | `ReportMailerInterface::isReady()` | `send()` only | added | the readiness check of Q-O9 belongs to the mailer port (MailKit's readiness when installed) |
 | `OwnerDirectoryInterface` default | Doctrine resolver + UserKit adapter | Doctrine directory over `owner.class` with conventional getters; the UserKit adapter comes with the S4 bridges | no UserKit dependency in S3 |
-| MailKit `BrandedEmailHelper` | default mailer brands through it | not used in S3: the bundle template uses the report's brand (name, accent); MailKit readiness is used | Beacon keeps its own template through `mail.template` until MailKit phase 2 (Q-B5) |
+| MailKit `BrandedEmailHelper` | default mailer brands through it | not used in S3: the bundle template uses the report's brand (name, accent); MailKit readiness is used | The host application keeps its own template through `mail.template` until MailKit phase 2 (Q-B5) |
 | NotifyKit bell on pause | §6.1 | `ScheduledReportPausedEvent` dispatched; the NotifyKit bridge is S4 | bridges are S4 |
 | Schedule and subscription routes | `POST` only | `GET` + `POST` on the same path | lazy dialogs (owner rule): the opener is a link to the page, the dialog loads the fragment on open; no form per row |
 | A requested context the person cannot read | the page falls back to "all accessible" | the schedule form refuses it (error before and after the POST); a run whose subscribed context is gone pauses `no_access` | a subscription must never silently widen its scope |
@@ -140,13 +140,13 @@ Additive changes to the contract text, kept for review before 0.3.0:
 | `SubscriptionsInterface::forgetOwner()`, `nowo:report-kit:forget-owner` | eraser in S4 | added in S3 | audit ZAD-L2: hosts need an erasure path from the first release with tables |
 | Audit ZAD (2026-11-23) | — | SHIP; L1 (lease token per attempt), L2 (`forgetOwner`), I1 (lock at the hand-over), I5 / I6 / I7 (docs, local-link warning) fixed on the PR | before 0.3.0 |
 
-## Open questions for Beacon
+## Open questions for the host application
 
-Answered by Beacon as recommended (Beacon D-20261111-04, 2026-11-12); kept for reference (contract §15, "For Beacon").
+Answered by the host application as recommended (the host application D-20261111-04, 2026-11-12); kept for reference (contract §15, "For the host application").
 
 | # | Question | Recommendation |
 | --- | --- | --- |
-| Q-B1 | Bundle table defaults, Beacon URLs kept through `path_prefix`? | Yes; route names change to `nowo_report_kit_*` |
+| Q-B1 | Bundle table defaults, the host application URLs kept through `path_prefix`? | Yes; route names change to `nowo_report_kit_*` |
 | Q-B2 | Owner id: user UUID? | Yes |
 | Q-B3 | Accept the behaviour changes: atomic claim + idempotent slot, skip when mail is not ready, auto-pause after 3 failures with a bell notice? | Yes |
 | Q-B4 | Billing PDFs on `PdfDocumentRendererInterface` in phase 2? | Yes, after the report swap |
