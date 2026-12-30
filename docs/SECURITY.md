@@ -3,8 +3,12 @@
 ## Table of contents
 
 - [Status](#status)
+  - [Scheduled runs and subscriptions (S3)](#scheduled-runs-and-subscriptions-s3)
+  - [Report pages access (S2)](#report-pages-access-s2)
+  - [Rendering safety (S1)](#rendering-safety-s1)
 - [Threat model](#threat-model)
 - [Audits](#audits)
+  - [Accepted advisory: smalot/pdfparser (GHSA-2fjp-6r8q-fg35)](#accepted-advisory-smalotpdfparser-ghsa-2fjp-6r8q-fg35)
 - [Release security checklist (12.4.1)](#release-security-checklist-1241)
 - [Reporting](#reporting)
 

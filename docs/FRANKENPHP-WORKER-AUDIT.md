@@ -12,6 +12,7 @@
 
 - [Execution model assumed](#execution-model-assumed)
 - [Summary](#summary)
+  - [Dompdf function-static caches (audit ZG-L3)](#dompdf-function-static-caches-audit-zg-l3)
 - [Services reviewed](#services-reviewed)
 - [Rules for the next slices](#rules-for-the-next-slices)
 - [Re-audit triggers](#re-audit-triggers)
